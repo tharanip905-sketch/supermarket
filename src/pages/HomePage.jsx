@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Leaf,
@@ -8,6 +8,8 @@ import {
   ShieldCheck,
   Star,
   MailCheck,
+  ShoppingCart,
+  Zap,
 } from 'lucide-react';
 import HeroSection from '../components/HeroSection';
 import CategoryCard from '../components/CategoryCard';
@@ -17,12 +19,14 @@ import { CUSTOMER_TESTIMONIALS } from '../data/demoCatalog';
 import { formatCurrency } from '../utils/format';
 
 export default function HomePage() {
+  const navigate = useNavigate();
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
   const products = useStore((s) => s.products);
   const categories = useStore((s) => s.categories);
   const banners = useStore((s) => s.banners);
+  const addToCart = useStore((s) => s.addToCart);
   const addToast = useStore((s) => s.addToast);
 
   const bestSellers = products.filter((p) => p.isBestSeller).slice(0, 10);
@@ -234,28 +238,51 @@ export default function HomePage() {
               <div className="grid grid-cols-2 gap-2.5">
                 {block.items.map((item) => {
                   const salePrice = Number(item.discountedPrice ?? item.price ?? 0);
+                  const outOfStock = (item.stock ?? 0) <= 0 || item.available === false;
                   return (
-                    <Link
+                    <div
                       key={item.id}
-                      to={`/product/${item.id}`}
-                      className="border border-slate-200/80 rounded p-2 hover:border-emerald-500/50 transition group bg-[#FFFDF9]"
+                      className="border border-slate-200/80 rounded p-2 hover:border-emerald-500/50 transition group bg-[#FFFDF9] flex flex-col justify-between gap-2"
                     >
-                      <div className="aspect-square rounded overflow-hidden bg-white mb-2">
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition"
-                        />
+                      <Link to={`/product/${item.id}`} className="block">
+                        <div className="aspect-square rounded overflow-hidden bg-white mb-2">
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            loading="lazy"
+                            className="w-full h-full object-cover group-hover:scale-105 transition"
+                          />
+                        </div>
+                        <p className="text-xs font-semibold text-slate-800 truncate group-hover:text-emerald-700">
+                          {item.name}
+                        </p>
+                        <p className="text-xs font-bold text-emerald-700 mt-0.5">
+                          {formatCurrency(salePrice)}
+                          {item.discount > 0 ? ` • ${item.discount}% off` : ''}
+                        </p>
+                      </Link>
+                      <div className="grid grid-cols-2 gap-1 pt-1 border-t border-slate-100">
+                        <button
+                          type="button"
+                          disabled={outOfStock}
+                          onClick={() => addToCart(item, 1)}
+                          className="inline-flex items-center justify-center gap-0.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition disabled:opacity-40"
+                        >
+                          <ShoppingCart className="w-2.5 h-2.5" /> Add
+                        </button>
+                        <button
+                          type="button"
+                          disabled={outOfStock}
+                          onClick={() => {
+                            addToCart(item, 1);
+                            navigate('/checkout');
+                          }}
+                          className="inline-flex items-center justify-center gap-0.5 py-1 rounded bg-orange-500 hover:bg-orange-600 text-white text-[10px] font-bold transition disabled:opacity-40"
+                        >
+                          <Zap className="w-2.5 h-2.5" /> Buy
+                        </button>
                       </div>
-                      <p className="text-xs font-semibold text-slate-800 truncate group-hover:text-emerald-700">
-                        {item.name}
-                      </p>
-                      <p className="text-xs font-bold text-emerald-700 mt-0.5">
-                        {formatCurrency(salePrice)}
-                        {item.discount > 0 ? ` • ${item.discount}% off` : ''}
-                      </p>
-                    </Link>
+                    </div>
                   );
                 })}
               </div>

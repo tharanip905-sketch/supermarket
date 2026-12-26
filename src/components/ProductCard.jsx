@@ -1,5 +1,5 @@
-import { Link } from 'react-router-dom';
-import { Heart, ShoppingCart, Star } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Heart, ShoppingCart, Star, Zap } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import {
   calcDiscountPercent,
@@ -9,6 +9,7 @@ import {
 import { resolveProductImage } from '../data/productImages';
 
 export default function ProductCard({ product, compact = false }) {
+  const navigate = useNavigate();
   const addToCart = useStore((s) => s.addToCart);
   const toggleWishlist = useStore((s) => s.toggleWishlist);
   const wishlistIds = useStore((s) => s.wishlistIds);
@@ -21,6 +22,11 @@ export default function ProductCard({ product, compact = false }) {
   const stock = product.stock ?? 0;
   const outOfStock = stock <= 0 || product.available === false;
   const imgSrc = resolveProductImage(product);
+
+  function handleBuyNow() {
+    addToCart(product, 1);
+    navigate('/checkout');
+  }
 
   return (
     <article className="group relative flex flex-col rounded-md bg-white border border-slate-200/80 overflow-hidden h-full transition-all duration-150 hover:shadow-[0_4px_14px_rgba(15,23,42,0.1)] hover:border-emerald-500/40">
@@ -104,9 +110,9 @@ export default function ProductCard({ product, compact = false }) {
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-2">
+          <div className="space-y-1.5">
             <span
-              className={`text-[10px] font-semibold ${
+              className={`text-[10px] font-semibold block ${
                 outOfStock
                   ? 'text-rose-600'
                   : stock <= 10
@@ -117,15 +123,26 @@ export default function ProductCard({ product, compact = false }) {
               {outOfStock ? 'Out of Stock' : stock <= 10 ? `Only ${stock} left` : 'Store Pickup Ready'}
             </span>
 
-            <button
-              type="button"
-              disabled={outOfStock}
-              onClick={() => addToCart(product, 1)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition disabled:opacity-40"
-            >
-              <ShoppingCart className="w-3.5 h-3.5" />
-              <span>Add</span>
-            </button>
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                disabled={outOfStock}
+                onClick={() => addToCart(product, 1)}
+                className="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition disabled:opacity-40"
+              >
+                <ShoppingCart className="w-3 h-3 shrink-0" />
+                <span>Add</span>
+              </button>
+              <button
+                type="button"
+                disabled={outOfStock}
+                onClick={handleBuyNow}
+                className="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold transition disabled:opacity-40"
+              >
+                <Zap className="w-3 h-3 shrink-0" />
+                <span>Buy Now</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

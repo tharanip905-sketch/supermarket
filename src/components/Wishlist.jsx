@@ -1,9 +1,10 @@
-import { Link } from 'react-router-dom';
-import { Heart, ShoppingCart, Trash2 } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Heart, ShoppingCart, Trash2, Zap } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { formatCurrency } from '../utils/format';
 
 export default function Wishlist({ compact = false }) {
+  const navigate = useNavigate();
   const products = useStore((s) => s.products);
   const wishlistIds = useStore((s) => s.wishlistIds);
   const toggleWishlist = useStore((s) => s.toggleWishlist);
@@ -64,20 +65,31 @@ export default function Wishlist({ compact = false }) {
             <p className="text-sm font-extrabold text-emerald-800 mt-1">
               {formatCurrency(product.discountedPrice ?? product.price)}
             </p>
-            <div className="flex items-center gap-2 mt-2.5">
+            <div className="flex flex-wrap items-center gap-2 mt-2.5">
               <button
                 type="button"
                 disabled={(product.stock ?? 0) <= 0}
                 onClick={() => addToCart(product, 1)}
                 className="btn-primary py-1.5 px-3 text-xs"
               >
-                <ShoppingCart className="w-3.5 h-3.5" /> Add to Cart
+                <ShoppingCart className="w-3.5 h-3.5" /> Add
+              </button>
+              <button
+                type="button"
+                disabled={(product.stock ?? 0) <= 0}
+                onClick={() => {
+                  addToCart(product, 1);
+                  navigate('/checkout');
+                }}
+                className="btn-accent py-1.5 px-3 text-xs"
+              >
+                <Zap className="w-3.5 h-3.5" /> Buy Now
               </button>
               <button
                 type="button"
                 onClick={() => toggleWishlist(product.id, product.name)}
                 aria-label="Remove from wishlist"
-                className="p-2 rounded-xl bg-[#FAF8F2] border border-slate-200 text-slate-500 hover:text-rose-600"
+                className="p-2 rounded-md bg-[#FAF8F2] border border-slate-200 text-slate-500 hover:text-rose-600"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
