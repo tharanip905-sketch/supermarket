@@ -89,5 +89,14 @@ service cloud.firestore {
       );
       allow delete: if isAdmin();
     }
+
+    // Order Completion Feedback & Multi-Aspect Ratings
+    match /feedback/{feedbackId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.orderId is string;
+      allow update, delete: if isAdmin();
+    }
   }
 }

@@ -162,6 +162,27 @@ export async function submitProductReview({ productId, userId, userName, rating,
   return refDoc.id;
 }
 
+export async function submitOrderFeedback(payload) {
+  if (!isFirebaseConfigured || !db) {
+    throw new Error('Configure Firebase to submit order feedback.');
+  }
+  const refDoc = await addDoc(collection(db, 'feedback'), {
+    ...payload,
+    createdAt: serverTimestamp(),
+  });
+  return refDoc.id;
+}
+
+export async function fetchOrderFeedback(orderId) {
+  if (!isFirebaseConfigured || !db || !orderId) return null;
+  const snap = await getDocs(
+    query(collection(db, 'feedback'), where('orderId', '==', orderId), limit(1))
+  );
+  if (snap.empty) return null;
+  const d = snap.docs[0];
+  return { id: d.id, ...d.data() };
+}
+
 export async function markNotificationRead(notificationId) {
   if (!isFirebaseConfigured || !db || !notificationId) return;
   await updateDoc(doc(db, 'notifications', notificationId), { read: true });
@@ -206,13 +227,14 @@ export async function fetchAdminOverviewData() {
   if (!isFirebaseConfigured || !db) {
     throw new Error('Firebase is not configured.');
   }
-  const [prodSnap, catSnap, orderSnap, userSnap, couponSnap, bannerSnap] = await Promise.all([
+  const [prodSnap, catSnap, orderSnap, userSnap, couponSnap, bannerSnap, feedbackSnap] = await Promise.all([
     getDocs(collection(db, 'products')),
     getDocs(collection(db, 'categories')),
     getDocs(query(collection(db, 'orders'), orderBy('createdAt', 'desc'))),
     getDocs(collection(db, 'users')),
     getDocs(collection(db, 'coupons')),
     getDocs(collection(db, 'banners')),
+    getDocs(query(collection(db, 'feedback'), orderBy('createdAt', 'desc'))).catch(() => ({ docs: [] })),
   ]);
 
   return {
@@ -222,6 +244,7 @@ export async function fetchAdminOverviewData() {
     customers: userSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
     coupons: couponSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
     banners: bannerSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
+    feedback: feedbackSnap.docs.map((d) => ({ id: d.id, ...d.data() })),
   };
 }
 
@@ -315,23 +338,44 @@ export async function deleteCategoryAdmin(categoryId) {
   await deleteDoc(doc(db, 'categories', categoryId));
 }
 
-export async function updateOrderStatusAdmin(orderId, status, customerUserId) {
+export async function updateOrderStatusAdmin(orderId, status, customerUserId, extraUpdates = {}) {
   if (!isFirebaseConfigured || !db) throw new Error('Firebase is not configured.');
   await updateDoc(doc(db, 'orders', orderId), {
     status,
+    ...extraUpdates,
     updatedAt: serverTimestamp(),
   });
 
   if (customerUserId) {
+    const labelMap = {
+      new_order: 'New Order',
+      accepted: 'Accepted',
+      preparing: 'Preparing',
+      ready_for_pickup: 'Ready for Pickup',
+      completed: 'Completed',
+      cancelled: 'Cancelled',
+    };
+    const readable = labelMap[status] || status;
     await addDoc(collection(db, 'notifications'), {
       userId: customerUserId,
       orderId,
-      title: `Order ${orderId} is now ${status}`,
-      message: `Your order status has been updated to "${status}".`,
+      title: `Order ${orderId}: ${readable}`,
+      message:
+        status === 'ready_for_pickup'
+          ? 'Your order is packed and billed! Please collect it at the AVRION Store Pickup Desk.'
+          : `Your order status has been updated to "${readable}".`,
       read: false,
       createdAt: serverTimestamp(),
     });
   }
+}
+
+export async function updateOrderFieldsAdmin(orderId, fields) {
+  if (!isFirebaseConfigured || !db) throw new Error('Firebase is not configured.');
+  await updateDoc(doc(db, 'orders', orderId), {
+    ...fields,
+    updatedAt: serverTimestamp(),
+  });
 }
 
 export async function upsertCouponAdmin(couponCode, data) {

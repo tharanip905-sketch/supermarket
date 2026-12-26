@@ -22,18 +22,18 @@ export default function FilterSidebar({
   hideCategoryFilter = false,
 }) {
   return (
-    <aside className="rounded-2xl bg-white border border-slate-200 shadow-card p-5 space-y-5 h-fit sticky top-28">
-      <div className="flex items-center justify-between">
+    <aside className="rounded-md bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.05)] p-4 space-y-4 h-fit sticky top-24">
+      <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <h2 className="font-display font-bold text-sm text-slate-900 flex items-center gap-2">
-          <SlidersHorizontal className="w-4 h-4 text-emerald-600" />
-          Filter Products
+          <SlidersHorizontal className="w-4 h-4 text-emerald-700" />
+          Filters
         </h2>
         <button
           type="button"
           onClick={onReset}
-          className="text-xs font-medium text-slate-500 hover:text-orange-600 inline-flex items-center gap-1 transition"
+          className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 hover:text-orange-600 inline-flex items-center gap-1 transition"
         >
-          <RotateCcw className="w-3 h-3" /> Reset
+          <RotateCcw className="w-3 h-3" /> Clear All
         </button>
       </div>
 

@@ -9,7 +9,7 @@ import {
   Trash2,
   Tag,
   ArrowRight,
-  Truck,
+  Store,
 } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { formatCurrency } from '../utils/format';
@@ -30,8 +30,6 @@ export default function CartDrawer() {
   const getCartSummary = useStore((s) => s.getCartSummary);
 
   const summary = getCartSummary();
-  const freeDeliveryThreshold = 999;
-  const remainingForFree = Math.max(0, freeDeliveryThreshold - (summary.subtotal - summary.discount));
 
   function handleApplyCoupon(e) {
     e.preventDefault();
@@ -76,7 +74,7 @@ export default function CartDrawer() {
                     Your Shopping Cart
                   </h2>
                   <p className="text-xs text-slate-500">
-                    {summary.itemCount} {summary.itemCount === 1 ? 'item' : 'items'}
+                    {summary.itemCount} {summary.itemCount === 1 ? 'item' : 'items'} • Store Pickup
                   </p>
                 </div>
               </div>
@@ -90,32 +88,13 @@ export default function CartDrawer() {
               </button>
             </div>
 
-            {/* Free Delivery Progress */}
+            {/* Store Pickup Info Strip */}
             {cartItems.length > 0 && (
-              <div className="px-5 py-3 bg-emerald-50 border-b border-emerald-100 text-xs">
-                <div className="flex items-center gap-2 text-emerald-900 mb-1.5">
-                  <Truck className="w-4 h-4 text-emerald-600 shrink-0" />
-                  {remainingForFree === 0 ? (
-                    <span className="font-semibold">
-                      You unlocked FREE home delivery!
-                    </span>
-                  ) : (
-                    <span>
-                      Add <strong className="text-orange-600">{formatCurrency(remainingForFree)}</strong> more for free standard delivery
-                    </span>
-                  )}
-                </div>
-                <div className="h-2 rounded-full bg-emerald-200/70 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-emerald-600 to-orange-500 transition-all duration-300"
-                    style={{
-                      width: `${Math.min(
-                        100,
-                        ((summary.subtotal - summary.discount) / freeDeliveryThreshold) * 100
-                      )}%`,
-                    }}
-                  />
-                </div>
+              <div className="px-5 py-3 bg-emerald-50 border-b border-emerald-100 text-xs flex items-center gap-2.5 text-emerald-900">
+                <Store className="w-4 h-4 text-emerald-700 shrink-0" />
+                <span>
+                  <strong>In-Store Pickup Only:</strong> We pack your items ready for quick counter collection (₹0 pickup fee).
+                </span>
               </div>
             )}
 
@@ -131,7 +110,7 @@ export default function CartDrawer() {
                       Your cart is empty
                     </p>
                     <p className="text-xs text-slate-500 max-w-xs">
-                      Add fresh produce, dairy, snacks, or household essentials to get started.
+                      Add groceries, fresh produce, beauty, electronics, or home essentials to pack for store pickup.
                     </p>
                   </div>
                   <Link
@@ -260,23 +239,27 @@ export default function CartDrawer() {
 
                 <div className="space-y-1.5 text-xs">
                   <div className="flex justify-between text-slate-600">
-                    <span>Subtotal</span>
+                    <span>Items Subtotal</span>
                     <span className="font-semibold text-slate-900">{formatCurrency(summary.subtotal)}</span>
                   </div>
+                  {summary.itemSavings > 0 && (
+                    <div className="flex justify-between text-emerald-700 font-medium">
+                      <span>MRP Savings</span>
+                      <span>-{formatCurrency(summary.itemSavings)}</span>
+                    </div>
+                  )}
                   {summary.discount > 0 && (
                     <div className="flex justify-between text-emerald-700 font-medium">
-                      <span>Coupon Savings</span>
+                      <span>Coupon Discount</span>
                       <span>-{formatCurrency(summary.discount)}</span>
                     </div>
                   )}
                   <div className="flex justify-between text-slate-600">
-                    <span>Estimated Delivery</span>
-                    <span className="font-semibold text-slate-900">
-                      {summary.deliveryFee === 0 ? 'FREE' : formatCurrency(summary.deliveryFee)}
-                    </span>
+                    <span>Store Pickup Fee</span>
+                    <span className="font-bold text-emerald-700">FREE (₹0)</span>
                   </div>
                   <div className="pt-2 border-t border-slate-200 flex justify-between text-sm font-extrabold">
-                    <span className="text-slate-900">Total</span>
+                    <span className="text-slate-900">Final Payable Amount</span>
                     <span className="text-emerald-800">{formatCurrency(summary.total)}</span>
                   </div>
                 </div>
@@ -286,7 +269,7 @@ export default function CartDrawer() {
                   onClick={proceedToCheckout}
                   className="btn-primary w-full py-3 text-sm"
                 >
-                  Proceed to Checkout <ArrowRight className="w-4 h-4" />
+                  Proceed to Store Pickup Checkout <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
             )}

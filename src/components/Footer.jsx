@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, ShieldCheck, Truck } from 'lucide-react';
+import { Mail, Phone, MapPin, ShieldCheck, Store } from 'lucide-react';
 import { useStore } from '../store/useStore';
+import { STORE_INFO } from '../utils/format';
 import AvrionLogo from './AvrionLogo';
 
 export default function Footer() {
@@ -14,14 +15,14 @@ export default function Footer() {
           <AvrionLogo dark />
           <p className="text-xs leading-relaxed text-emerald-100/80">
             Everything You Need, All in One Place—fresh produce, groceries, ice creams, beauty,
-            stationery, electronics, fashion, and home essentials delivered to your doorstep.
+            stationery, electronics, fashion, and home essentials packed fresh for express store pickup.
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
             <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full bg-emerald-800 border border-emerald-600/50 text-emerald-100">
               <ShieldCheck className="w-3.5 h-3.5 text-amber-300" /> Secure Checkout
             </span>
             <span className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full bg-emerald-800 border border-emerald-600/50 text-emerald-100">
-              <Truck className="w-3.5 h-3.5 text-amber-300" /> Fast Delivery
+              <Store className="w-3.5 h-3.5 text-amber-300" /> Express Store Pickup
             </span>
           </div>
         </div>
@@ -73,7 +74,7 @@ export default function Footer() {
             </li>
             <li>
               <Link to="/checkout" className="hover:text-amber-300 transition">
-                Checkout & Delivery
+                Checkout &amp; Store Pickup
               </Link>
             </li>
             <li>
@@ -92,11 +93,11 @@ export default function Footer() {
           <div className="space-y-2.5 text-xs text-emerald-100/90">
             <p className="flex items-start gap-2.5">
               <MapPin className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
-              <span>Avrion Market Hub, Indiranagar 100ft Rd, Bengaluru 560038</span>
+              <span>{STORE_INFO.address}</span>
             </p>
             <p className="flex items-center gap-2.5">
               <Phone className="w-4 h-4 text-amber-300 shrink-0" />
-              <span>+91 80 4568 9200 (7 AM – 11 PM)</span>
+              <span>{STORE_INFO.phone} ({STORE_INFO.hours})</span>
             </p>
             <p className="flex items-center gap-2.5">
               <Mail className="w-4 h-4 text-amber-300 shrink-0" />

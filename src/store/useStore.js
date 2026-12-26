@@ -82,7 +82,7 @@ export const useStore = create((set, get) => ({
   // Cart & Wishlist & Recently Viewed
   cartItems: readJsonStorage(CART_STORAGE_KEY, []),
   appliedCoupon: null,
-  deliveryMethod: 'standard', // 'standard' | 'express'
+  pickupSlot: 'Today • 4:00 PM – 6:00 PM',
   cartOpen: false,
   wishlistIds: readJsonStorage(WISHLIST_STORAGE_KEY, []),
   recentlyViewedIds: readJsonStorage(RECENT_STORAGE_KEY, []),
@@ -136,7 +136,7 @@ export const useStore = create((set, get) => ({
 
   setCartOpen: (cartOpen) => set({ cartOpen }),
 
-  setDeliveryMethod: (deliveryMethod) => set({ deliveryMethod }),
+  setPickupSlot: (pickupSlot) => set({ pickupSlot }),
 
   hydrateUserCartAndWishlist: (remoteCartItems, remoteCouponCode, remoteWishlistIds) => {
     const localCart = get().cartItems;
@@ -310,12 +310,17 @@ export const useStore = create((set, get) => ({
   },
 
   getCartSummary: () => {
-    const { cartItems, appliedCoupon, deliveryMethod } = get();
+    const { cartItems, appliedCoupon } = get();
     const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-    const subtotal = cartItems.reduce(
-      (sum, item) => sum + (item.discountedPrice ?? item.price) * item.quantity,
+    const mrpTotal = cartItems.reduce(
+      (sum, item) => sum + Number(item.price || item.discountedPrice || 0) * item.quantity,
       0
     );
+    const subtotal = cartItems.reduce(
+      (sum, item) => sum + Number(item.discountedPrice ?? item.price ?? 0) * item.quantity,
+      0
+    );
+    const itemSavings = Math.max(0, mrpTotal - subtotal);
 
     let discount = 0;
     if (appliedCoupon && (!appliedCoupon.minOrder || subtotal >= appliedCoupon.minOrder)) {
@@ -326,17 +331,7 @@ export const useStore = create((set, get) => ({
       }
     }
 
-    const afterDiscount = Math.max(0, subtotal - discount);
-    let deliveryFee = 0;
-    if (cartItems.length > 0) {
-      if (deliveryMethod === 'express') {
-        deliveryFee = afterDiscount >= 1999 ? 79 : 149;
-      } else {
-        deliveryFee = afterDiscount >= 999 ? 0 : 79;
-      }
-    }
-
-    const total = afterDiscount + deliveryFee;
-    return { itemCount, subtotal, discount, deliveryFee, total };
+    const total = Math.max(0, subtotal - discount);
+    return { itemCount, mrpTotal, subtotal, itemSavings, discount, total };
   },
 }));

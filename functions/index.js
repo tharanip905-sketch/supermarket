@@ -10,20 +10,24 @@ const db = admin.firestore();
 const RAZORPAY_KEY_ID = defineSecret('RAZORPAY_KEY_ID');
 const RAZORPAY_KEY_SECRET = defineSecret('RAZORPAY_KEY_SECRET');
 
-function generateOrderId() {
+function generateIds() {
   const now = new Date();
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, '0');
   const d = String(now.getDate()).padStart(2, '0');
   const rand = crypto.randomBytes(2).toString('hex').toUpperCase();
-  return `NXR-${y}${m}${d}-${rand}`;
+  return {
+    orderId: `AVR-${y}${m}${d}-${rand}`,
+    billNumber: `BILL-${y}${m}${d}-${rand}`,
+  };
 }
 
-async function computeTrustedOrderTotals(items, deliveryMethod, couponCode) {
+async function computeTrustedOrderTotals(items, couponCode) {
   if (!Array.isArray(items) || items.length === 0) {
     throw new HttpsError('invalid-argument', 'Cart items are required.');
   }
 
+  let mrpTotal = 0;
   let subtotal = 0;
   const resolvedItems = [];
 
@@ -40,12 +44,13 @@ async function computeTrustedOrderTotals(items, deliveryMethod, couponCode) {
     }
 
     const prod = prodSnap.data();
-    if (Number(prod.stock || 0) < quantity) {
+    if (prod.available === false || Number(prod.stock || 0) < quantity) {
       throw new HttpsError('failed-precondition', `Insufficient stock for ${prod.name}.`);
     }
 
     const mrp = Number(prod.price);
     const unitPrice = Number(prod.discountedPrice ?? prod.price);
+    mrpTotal += mrp * quantity;
     subtotal += unitPrice * quantity;
 
     resolvedItems.push({
@@ -57,6 +62,7 @@ async function computeTrustedOrderTotals(items, deliveryMethod, couponCode) {
       mrp,
       unitPrice,
       quantity,
+      collected: false,
     });
   }
 
@@ -77,23 +83,15 @@ async function computeTrustedOrderTotals(items, deliveryMethod, couponCode) {
     }
   }
 
-  const afterDiscount = Math.max(0, subtotal - discount);
-  const deliveryFee =
-    deliveryMethod === 'express'
-      ? afterDiscount >= 1999
-        ? 79
-        : 149
-      : afterDiscount >= 999
-      ? 0
-      : 79;
-
-  const totalAmount = afterDiscount + deliveryFee;
+  // Store pickup only — zero delivery fee
+  const totalAmount = Math.max(0, subtotal - discount);
 
   return {
     resolvedItems,
+    mrpTotal,
     subtotal,
+    itemSavings: Math.max(0, mrpTotal - subtotal),
     discount,
-    deliveryFee,
     totalAmount,
     appliedCoupon,
   };
@@ -101,18 +99,18 @@ async function computeTrustedOrderTotals(items, deliveryMethod, couponCode) {
 
 exports.createCodOrder = onCall({ region: 'asia-south1' }, async (request) => {
   if (!request.auth) {
-    throw new HttpsError('unauthenticated', 'Sign in to place an order.');
+    throw new HttpsError('unauthenticated', 'Sign in to place a store pickup order.');
   }
 
-  const { customerName, phone, shippingAddress, deliveryMethod, couponCode, items } =
+  const { customerName, phone, pickupSlot, pickupStore, notes, couponCode, items } =
     request.data || {};
 
-  if (!customerName || !phone || !shippingAddress) {
-    throw new HttpsError('invalid-argument', 'Customer name, phone, and address are required.');
+  if (!customerName || !phone) {
+    throw new HttpsError('invalid-argument', 'Customer name and mobile number are required.');
   }
 
-  const totals = await computeTrustedOrderTotals(items, deliveryMethod, couponCode);
-  const orderId = generateOrderId();
+  const totals = await computeTrustedOrderTotals(items, couponCode);
+  const { orderId, billNumber } = generateIds();
   const userId = request.auth.uid;
 
   await db.runTransaction(async (tx) => {
@@ -123,25 +121,31 @@ exports.createCodOrder = onCall({ region: 'asia-south1' }, async (request) => {
       if (currentStock < item.quantity) {
         throw new HttpsError('failed-precondition', `${item.name} is out of stock.`);
       }
-      tx.update(prodRef, { stock: currentStock - item.quantity });
+      const nextStock = currentStock - item.quantity;
+      tx.update(prodRef, { stock: nextStock, available: nextStock > 0 });
     }
 
     tx.set(db.collection('orders').doc(orderId), {
       id: orderId,
+      billNumber,
       userId,
       customerName: String(customerName).trim(),
       phone: String(phone).trim(),
-      shippingAddress: String(shippingAddress).trim(),
-      deliveryMethod: deliveryMethod === 'express' ? 'express' : 'standard',
+      fulfillmentType: 'store_pickup',
+      pickupStore: String(pickupStore || 'AVRION Flagship Store'),
+      pickupSlot: String(pickupSlot || 'Today • 4:00 PM – 6:00 PM'),
+      notes: String(notes || '').trim(),
       items: totals.resolvedItems,
+      mrpTotal: totals.mrpTotal,
       subtotal: totals.subtotal,
+      itemSavings: totals.itemSavings,
       discount: totals.discount,
-      deliveryFee: totals.deliveryFee,
       totalAmount: totals.totalAmount,
       couponCode: totals.appliedCoupon,
-      paymentMethod: 'cod',
-      paymentStatus: 'pending_cod',
-      status: 'processing',
+      paymentMethod: 'cash_at_store',
+      paymentStatus: 'pending_store_cash',
+      status: 'new_order',
+      billPrepared: false,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
@@ -149,32 +153,32 @@ exports.createCodOrder = onCall({ region: 'asia-south1' }, async (request) => {
     tx.set(db.collection('notifications').doc(), {
       userId,
       orderId,
-      title: `Order ${orderId} Confirmed`,
-      message: `Your Cash on Delivery order (${totals.resolvedItems.length} items) is now processing.`,
+      title: `New Store Pickup Order ${orderId}`,
+      message: `Your Cash at Store order (${totals.resolvedItems.length} items, Bill #${billNumber}) has reached our store team.`,
       read: false,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
   });
 
-  return { orderId, totalAmount: totals.totalAmount };
+  return { orderId, billNumber, totalAmount: totals.totalAmount };
 });
 
 exports.createRazorpayOrder = onCall(
   { region: 'asia-south1', secrets: [RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET] },
   async (request) => {
     if (!request.auth) {
-      throw new HttpsError('unauthenticated', 'Sign in to initiate checkout.');
+      throw new HttpsError('unauthenticated', 'Sign in to initiate online payment.');
     }
 
-    const { customerName, phone, shippingAddress, deliveryMethod, couponCode, items } =
+    const { customerName, phone, pickupSlot, pickupStore, notes, couponCode, items } =
       request.data || {};
 
-    if (!customerName || !phone || !shippingAddress) {
-      throw new HttpsError('invalid-argument', 'Customer name, phone, and address are required.');
+    if (!customerName || !phone) {
+      throw new HttpsError('invalid-argument', 'Customer name and mobile number are required.');
     }
 
-    const totals = await computeTrustedOrderTotals(items, deliveryMethod, couponCode);
-    const orderId = generateOrderId();
+    const totals = await computeTrustedOrderTotals(items, couponCode);
+    const { orderId, billNumber } = generateIds();
     const amountPaise = Math.round(totals.totalAmount * 100);
 
     const razorpay = new Razorpay({
@@ -187,34 +191,41 @@ exports.createRazorpayOrder = onCall(
       currency: 'INR',
       receipt: orderId,
       notes: {
-        nexoraOrderId: orderId,
+        avrionOrderId: orderId,
+        billNumber,
         userId: request.auth.uid,
       },
     });
 
     await db.collection('orders').doc(orderId).set({
       id: orderId,
+      billNumber,
       userId: request.auth.uid,
       customerName: String(customerName).trim(),
       phone: String(phone).trim(),
-      shippingAddress: String(shippingAddress).trim(),
-      deliveryMethod: deliveryMethod === 'express' ? 'express' : 'standard',
+      fulfillmentType: 'store_pickup',
+      pickupStore: String(pickupStore || 'AVRION Flagship Store'),
+      pickupSlot: String(pickupSlot || 'Today • 4:00 PM – 6:00 PM'),
+      notes: String(notes || '').trim(),
       items: totals.resolvedItems,
+      mrpTotal: totals.mrpTotal,
       subtotal: totals.subtotal,
+      itemSavings: totals.itemSavings,
       discount: totals.discount,
-      deliveryFee: totals.deliveryFee,
       totalAmount: totals.totalAmount,
       couponCode: totals.appliedCoupon,
-      paymentMethod: 'razorpay',
+      paymentMethod: 'pay_online',
       paymentStatus: 'awaiting_verification',
       razorpayOrderId: rzpOrder.id,
       status: 'awaiting_payment',
+      billPrepared: false,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
     return {
       orderId,
+      billNumber,
       razorpayOrderId: rzpOrder.id,
       amountPaise,
       currency: 'INR',
@@ -273,13 +284,14 @@ exports.verifyRazorpayPayment = onCall(
         const prodRef = db.collection('products').doc(item.productId);
         const prodDoc = await tx.get(prodRef);
         const currentStock = Number(prodDoc.data()?.stock || 0);
-        tx.update(prodRef, { stock: Math.max(0, currentStock - item.quantity) });
+        const nextStock = Math.max(0, currentStock - item.quantity);
+        tx.update(prodRef, { stock: nextStock, available: nextStock > 0 });
       }
 
       tx.update(orderRef, {
         paymentStatus: 'paid',
         razorpayPaymentId: razorpay_payment_id,
-        status: 'processing',
+        status: 'new_order',
         paidAt: admin.firestore.FieldValue.serverTimestamp(),
         updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       });
@@ -287,13 +299,13 @@ exports.verifyRazorpayPayment = onCall(
       tx.set(db.collection('notifications').doc(), {
         userId: orderData.userId,
         orderId,
-        title: `Payment Verified • ${orderId}`,
-        message: 'Your online payment was verified and your order is now processing.',
+        title: `Online Payment Verified • ${orderId}`,
+        message: `Your payment was verified. Bill #${orderData.billNumber} has been sent to our store pickup counter.`,
         read: false,
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
       });
     });
 
-    return { verified: true, orderId };
+    return { verified: true, orderId, billNumber: orderData.billNumber };
   }
 );

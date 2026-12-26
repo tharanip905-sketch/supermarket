@@ -4,22 +4,18 @@ import {
   ArrowRight,
   Leaf,
   BadgePercent,
-  Truck,
+  Store,
   ShieldCheck,
   Star,
   MailCheck,
   Info,
-  Sparkles,
-  IceCream,
-  BookOpen,
-  Award,
 } from 'lucide-react';
 import HeroSection from '../components/HeroSection';
 import CategoryCard from '../components/CategoryCard';
-import ProductGrid from '../components/ProductGrid';
-import ProduceBackdrop from '../components/ProduceBackdrop';
+import ProductRail from '../components/ProductRail';
 import { useStore } from '../store/useStore';
-import { CUSTOMER_TESTIMONIALS, POPULAR_BRANDS } from '../data/demoCatalog';
+import { CUSTOMER_TESTIMONIALS } from '../data/demoCatalog';
+import { formatCurrency } from '../utils/format';
 
 export default function HomePage() {
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -29,36 +25,34 @@ export default function HomePage() {
   const categories = useStore((s) => s.categories);
   const banners = useStore((s) => s.banners);
   const usingDemoCatalog = useStore((s) => s.usingDemoCatalog);
-  const catalogLoading = useStore((s) => s.catalogLoading);
   const addToast = useStore((s) => s.addToast);
 
-  const offerProducts = products
-    .filter((p) => p.discountedPrice && p.discountedPrice < p.price)
-    .slice(0, 4);
-
-  const fruitsAndVegProducts = products
-    .filter((p) => p.categoryId === 'fruits' || p.categoryId === 'vegetables')
-    .slice(0, 4);
-
-  const iceCreamProducts = products
-    .filter((p) => p.categoryId === 'ice-creams-frozen')
-    .slice(0, 4);
-
-  const beautyAndCareProducts = products
-    .filter((p) => p.categoryId === 'beauty-cosmetics' || p.categoryId === 'personal-care')
-    .slice(0, 4);
-
-  const stationeryProducts = products
-    .filter((p) => p.categoryId === 'stationery-school')
-    .slice(0, 4);
-
-  const bestSellers = products
-    .filter((p) => p.isBestSeller)
-    .slice(0, 8);
-
+  const bestSellers = products.filter((p) => p.isBestSeller).slice(0, 10);
+  const trendingNow = products.filter((p) => p.isTrending).slice(0, 10);
+  const todaysDeals = [...products]
+    .filter((p) => (p.discount || 0) > 0)
+    .sort((a, b) => (b.discount || 0) - (a.discount || 0))
+    .slice(0, 10);
   const newArrivals = [...products]
     .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
-    .slice(0, 4);
+    .slice(0, 10);
+  const recommended = products.filter((p) => p.isFeatured).slice(0, 10);
+
+  const groceryEssentials = products
+    .filter((p) => p.categoryId === 'grocery-food-essentials')
+    .slice(0, 10);
+  const beautyPersonalCare = products
+    .filter((p) => p.categoryId === 'beauty-cosmetics' || p.categoryId === 'personal-care')
+    .slice(0, 10);
+  const iceCreamsFrozen = products
+    .filter((p) => p.categoryId === 'ice-creams-frozen')
+    .slice(0, 10);
+  const stationerySupplies = products
+    .filter((p) => p.categoryId === 'stationery-school')
+    .slice(0, 10);
+  const homeKitchen = products
+    .filter((p) => p.categoryId === 'home-kitchen')
+    .slice(0, 10);
 
   function getCategoryCount(catId) {
     return products.filter((p) => p.categoryId === catId).length;
@@ -79,83 +73,297 @@ export default function HomePage() {
     addToast({
       type: 'success',
       title: 'Subscribed to AVRION Weekly Offers',
-      message: 'Use code AVRION10 for 10% off your next basket.',
+      message: 'Use code AVRION10 for 10% off your store pickup order.',
     });
   }
 
-  const whyChooseUsItems = [
+  const promoGrid = [
     {
-      title: 'Fresh Products',
-      desc: 'Daily farm-sourced fruits, crisp vegetables, dairy, and quality-checked groceries.',
-      icon: Leaf,
-      color: 'bg-emerald-100 text-emerald-700',
+      title: 'Morning Harvest Fruits & Veggies',
+      badge: 'MIN 15% OFF',
+      subtitle: 'Fresh farm apples, tomatoes & greens',
+      link: '/category/fruits',
+      image: '/images/offer-fresh-produce.jpg',
+      bg: 'from-emerald-700 to-emerald-900',
     },
     {
-      title: 'Best Prices',
-      desc: 'Everyday supermarket savings, bundle deals, and instant coupon codes.',
-      icon: BadgePercent,
-      color: 'bg-amber-100 text-orange-600',
+      title: 'Ice Creams & Frozen Treats',
+      badge: 'COOL SAVINGS',
+      subtitle: 'Family tubs, cones, sticks & kulfi',
+      link: '/category/ice-creams-frozen',
+      image: '/images/categories/ice-creams.jpg',
+      bg: 'from-orange-500 to-amber-600',
     },
     {
-      title: 'Fast Delivery',
-      desc: 'Express 90-minute or scheduled doorstep slots right to your home.',
-      icon: Truck,
-      color: 'bg-emerald-100 text-emerald-800',
-    },
-    {
-      title: 'Secure Payments',
-      desc: 'Server-verified Razorpay UPI/card payments and convenient Cash on Delivery.',
-      icon: ShieldCheck,
-      color: 'bg-orange-100 text-orange-600',
+      title: 'Beauty, Skincare & Grooming',
+      badge: 'TOP PICKS',
+      subtitle: 'Daily face wash, serums & bath essentials',
+      link: '/category/beauty-cosmetics',
+      image: '/images/categories/beauty.jpg',
+      bg: 'from-emerald-800 to-slate-900',
     },
   ];
 
+  const bentoBlocks = [
+    {
+      title: 'Pantry & Daily Grocery',
+      link: '/category/grocery-food-essentials',
+      items: groceryEssentials.slice(0, 4),
+    },
+    {
+      title: 'Beauty & Personal Care',
+      link: '/category/beauty-cosmetics',
+      items: beautyPersonalCare.slice(0, 4),
+    },
+    {
+      title: 'Stationery & Home Kitchen',
+      link: '/category/home-kitchen',
+      items: [...stationerySupplies.slice(0, 2), ...homeKitchen.slice(0, 2)],
+    },
+  ];
+
+  const whyChooseUsItems = [
+    {
+      title: 'Fresh Products Daily',
+      desc: 'Farm-sourced fruits, crisp vegetables, chilled dairy, and sealed staples.',
+      icon: Leaf,
+      color: 'bg-emerald-50 text-emerald-700',
+    },
+    {
+      title: 'Transparent Indian MRP',
+      desc: 'Clear selling prices, per-kg/litre unit rates, and genuine supermarket savings.',
+      icon: BadgePercent,
+      color: 'bg-orange-50 text-orange-600',
+    },
+    {
+      title: 'Express Store Pickup',
+      desc: 'Reserve online and collect packed bags at our counter with ₹0 pickup fee.',
+      icon: Store,
+      color: 'bg-emerald-50 text-emerald-800',
+    },
+    {
+      title: 'Pay Online or Store Cash',
+      desc: 'Verified Razorpay online payments or Cash at Store with printable PDF bills.',
+      icon: ShieldCheck,
+      color: 'bg-amber-50 text-orange-600',
+    },
+  ];
+
+  const activeDealBanner = banners.find((b) => b.active !== false);
+
   return (
-    <div>
-      {/* 1. MAIN SUPERMARKET HERO BANNER */}
-      <HeroSection />
+    <div className="bg-[#F1F4F2] pb-8">
+      <div className="max-w-[1440px] mx-auto px-2.5 sm:px-4 pt-3 space-y-3.5">
+        {/* 1. HERO BANNER CAROUSEL */}
+        <HeroSection />
 
-      {usingDemoCatalog && (
-        <div className="bg-[#FAF8F2] pt-6">
-          <div className="max-w-7xl mx-auto px-4">
-            <div className="rounded-2xl bg-amber-50 border border-amber-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-950">
-              <p className="flex items-center gap-2">
-                <Info className="w-4 h-4 text-orange-500 shrink-0" />
-                <span>
-                  <strong>All-in-One Sample Catalog:</strong> Showing {products.length} products
-                  across {categories.length} categories. Seed Firestore via the Admin Console to go live.
-                </span>
-              </p>
-              <Link to="/shop" className="text-emerald-800 hover:underline font-bold">
-                Browse Catalog →
-              </Link>
-            </div>
+        {usingDemoCatalog && (
+          <div className="bg-white border border-amber-200 rounded-md px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950 shadow-sm">
+            <p className="flex items-center gap-2">
+              <Info className="w-4 h-4 text-orange-500 shrink-0" />
+              <span>
+                <strong>AVRION Marketplace Catalog:</strong> {products.length} products across{' '}
+                {categories.length} departments with realistic Indian retail pricing.
+              </span>
+            </p>
+            <Link to="/shop" className="text-emerald-700 hover:underline font-bold">
+              Browse Full Catalog →
+            </Link>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* 2. SHOP BY CATEGORIES (23 Categories) */}
-      <section
-        id="categories"
-        className="relative bg-emerald-50/90 border-y border-emerald-900/10 py-16 mt-6 overflow-hidden"
-      >
-        <ProduceBackdrop variant="green" />
-        <div className="max-w-7xl mx-auto px-4 space-y-8 relative z-10">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                Shop By Categories
-              </p>
-              <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-emerald-950 mt-1">
-                Explore All {categories.length} Shopping Departments
-              </h2>
+        {/* 2. TODAY'S DEALS (WITH RIGHT PROMO TILE) */}
+        <ProductRail
+          title="Today's Deals"
+          subtitle="Top supermarket price drops & genuine MRP savings"
+          accentBadge="VALUE DEALS"
+          viewAllLink="/shop?sort=price-asc"
+          products={todaysDeals}
+          sideBanner={{
+            badge: activeDealBanner?.badge || 'AVRION DEALS',
+            title: activeDealBanner?.title || 'Weekend Produce & Pantry Saver',
+            subtitle:
+              activeDealBanner?.subtitle ||
+              'Use code AVRION10 at checkout for extra savings on store pickup.',
+            image: '/images/offer-fresh-produce.jpg',
+            ctaText: activeDealBanner?.ctaText || 'Grab Deals',
+            ctaLink: activeDealBanner?.ctaLink || '/shop?sort=price-asc',
+          }}
+        />
+
+        {/* 3. THREE-COLUMN PROMO BANNER STRIP */}
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          {promoGrid.map((card) => (
+            <Link
+              key={card.title}
+              to={card.link}
+              className={`relative rounded-md overflow-hidden bg-gradient-to-r ${card.bg} text-white h-40 sm:h-44 flex items-center shadow-sm group`}
+            >
+              <img
+                src={card.image}
+                alt={card.title}
+                loading="lazy"
+                className="absolute inset-0 w-full h-full object-cover opacity-35 group-hover:scale-105 transition duration-300"
+              />
+              <div className="relative z-10 p-5 space-y-1.5">
+                <span className="inline-block px-2 py-0.5 rounded bg-amber-400 text-emerald-950 text-[10px] font-extrabold uppercase tracking-wider">
+                  {card.badge}
+                </span>
+                <h3 className="font-display font-extrabold text-lg leading-tight">
+                  {card.title}
+                </h3>
+                <p className="text-xs text-white/90">{card.subtitle}</p>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 pt-1">
+                  Explore <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition" />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </section>
+
+        {/* 4. BEST SELLING PRODUCTS */}
+        <ProductRail
+          title="Best Selling Products"
+          subtitle="Most ordered groceries, fresh produce & household favorites"
+          viewAllLink="/shop?sort=popularity"
+          products={bestSellers}
+        />
+
+        {/* 5. FLIPKART-STYLE 3-COLUMN BENTO BOXES (2x2 TOP SELECTIONS) */}
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+          {bentoBlocks.map((block) => (
+            <div
+              key={block.title}
+              className="bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.05)] rounded-md p-4 space-y-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-display font-bold text-base sm:text-lg text-slate-900">
+                  {block.title}
+                </h3>
+                <Link
+                  to={block.link}
+                  aria-label={`View ${block.title}`}
+                  className="w-7 h-7 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center transition"
+                >
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                {block.items.map((item) => {
+                  const salePrice = Number(item.discountedPrice ?? item.price ?? 0);
+                  return (
+                    <Link
+                      key={item.id}
+                      to={`/product/${item.id}`}
+                      className="border border-slate-200/80 rounded p-2 hover:border-emerald-500/50 transition group bg-[#FFFDF9]"
+                    >
+                      <div className="aspect-square rounded overflow-hidden bg-white mb-2">
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-105 transition"
+                        />
+                      </div>
+                      <p className="text-xs font-semibold text-slate-800 truncate group-hover:text-emerald-700">
+                        {item.name}
+                      </p>
+                      <p className="text-xs font-bold text-emerald-700 mt-0.5">
+                        {formatCurrency(salePrice)}
+                        {item.discount > 0 ? ` • ${item.discount}% off` : ''}
+                      </p>
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
-            <Link to="/shop" className="btn-outline text-xs py-2.5 px-4">
-              View All Products <ArrowRight className="w-3.5 h-3.5" />
+          ))}
+        </section>
+
+        {/* 6. TRENDING NOW */}
+        <ProductRail
+          title="Trending Now"
+          subtitle="Fast-moving supermarket picks this week"
+          viewAllLink="/shop?sort=rating"
+          products={trendingNow}
+        />
+
+        {/* 7. NEW ARRIVALS */}
+        <ProductRail
+          title="New Arrivals"
+          subtitle="Freshly added essentials across AVRION departments"
+          viewAllLink="/shop?sort=newest"
+          products={newArrivals}
+        />
+
+        {/* 8. RECOMMENDED PRODUCTS */}
+        <ProductRail
+          title="Recommended Products"
+          subtitle="Handpicked everyday value bundles for your family"
+          viewAllLink="/shop"
+          products={recommended}
+        />
+
+        {/* 9. GROCERY ESSENTIALS */}
+        <ProductRail
+          title="Grocery Essentials"
+          subtitle="Rice, atta, dals, cooking oils, spices & pantry staples"
+          viewAllLink="/category/grocery-food-essentials"
+          products={groceryEssentials}
+        />
+
+        {/* 10. BEAUTY & PERSONAL CARE */}
+        <ProductRail
+          title="Beauty & Personal Care"
+          subtitle="Skincare, haircare, bath & daily hygiene"
+          viewAllLink="/category/beauty-cosmetics"
+          products={beautyPersonalCare}
+        />
+
+        {/* 11. ICE CREAMS & FROZEN FOODS */}
+        <ProductRail
+          title="Ice Creams & Frozen Foods"
+          subtitle="Chilled tubs, cones, sticks, kulfi & frozen snacks"
+          viewAllLink="/category/ice-creams-frozen"
+          products={iceCreamsFrozen}
+        />
+
+        {/* 12. STATIONERY & SCHOOL SUPPLIES */}
+        <ProductRail
+          title="Stationery & School Supplies"
+          subtitle="Notebooks, pens, art supplies & desk accessories"
+          viewAllLink="/category/stationery-school"
+          products={stationerySupplies}
+        />
+
+        {/* 13. HOME & KITCHEN */}
+        <ProductRail
+          title="Home & Kitchen"
+          subtitle="Cookware, storage containers, dinnerware & home essentials"
+          viewAllLink="/category/home-kitchen"
+          products={homeKitchen}
+        />
+
+        {/* 14. SHOP BY CATEGORY DIRECTORY (ALL 23 DEPARTMENTS) */}
+        <section
+          id="categories"
+          className="bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.05)] rounded-md p-4 sm:p-6 space-y-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h2 className="font-display font-bold text-lg sm:text-xl text-slate-900">
+                Shop by Category ({categories.length} Departments)
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Explore every aisle from fresh farm produce to electronics, fashion &amp; travel gear
+              </p>
+            </div>
+            <Link to="/shop" className="btn-outline py-2 px-4 text-xs">
+              Browse Full Catalog <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
             {categories.map((cat) => (
               <CategoryCard
                 key={cat.id}
@@ -164,300 +372,58 @@ export default function HomePage() {
               />
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 3. TODAY'S BEST OFFERS */}
-      <section className="relative bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 py-16 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 space-y-10 relative z-10">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="text-white">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-xs font-bold uppercase tracking-wider mb-2">
-                <Sparkles className="w-3.5 h-3.5" /> Limited Time Deals
-              </span>
-              <h2 className="font-display font-extrabold text-2xl sm:text-4xl drop-shadow-sm">
-                Today&apos;s Best Offers
-              </h2>
-              <p className="text-sm text-amber-50 mt-1">
-                Fresh seasonal discounts and promo codes across daily essentials.
-              </p>
-            </div>
-            <Link
-              to="/shop?sort=price-asc"
-              className="inline-flex items-center gap-2 rounded-xl bg-white text-orange-700 font-bold text-xs px-5 py-3 shadow-md hover:bg-amber-50 transition"
-            >
-              Grab All Deals <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {banners
-              .filter((b) => b.active !== false)
-              .slice(0, 2)
-              .map((banner, idx) => (
-                <div
-                  key={banner.id}
-                  className="bg-white rounded-3xl overflow-hidden shadow-card-hover grid grid-cols-1 sm:grid-cols-12 items-stretch"
-                >
-                  <div className="sm:col-span-5 h-44 sm:h-auto overflow-hidden">
-                    <img
-                      src={
-                        idx === 0
-                          ? '/images/offer-fresh-produce.jpg'
-                          : '/images/supermart-hero.jpg'
-                      }
-                      alt={banner.title}
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="sm:col-span-7 p-6 flex flex-col justify-between gap-3">
-                    <div className="space-y-2">
-                      <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-orange-100 text-orange-700">
-                        {banner.badge}
-                      </span>
-                      <h3 className="font-display font-bold text-lg text-slate-900">
-                        {banner.title}
-                      </h3>
-                      <p className="text-xs text-slate-600">{banner.subtitle}</p>
-                    </div>
-                    <Link
-                      to={banner.ctaLink || '/shop'}
-                      className="btn-primary text-xs py-2.5 px-4 w-fit"
-                    >
-                      {banner.ctaText || 'Shop Offer'} <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                </div>
-              ))}
-          </div>
-
-          <ProductGrid products={offerProducts} loading={catalogLoading} />
-        </div>
-      </section>
-
-      {/* 4. FRESH FRUITS AND VEGETABLES */}
-      <section className="bg-white py-14 border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 space-y-7">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                Farm-Fresh Harvest
-              </p>
-              <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">
-                Fresh Fruits and Vegetables
-              </h2>
-            </div>
-            <div className="flex gap-3 text-xs font-bold">
-              <Link to="/category/fruits" className="text-emerald-700 hover:underline">
-                Shop Fruits →
-              </Link>
-              <Link to="/category/vegetables" className="text-orange-600 hover:underline">
-                Shop Vegetables →
-              </Link>
-            </div>
-          </div>
-          <ProductGrid products={fruitsAndVegProducts} loading={catalogLoading} />
-        </div>
-      </section>
-
-      {/* 5. ICE CREAM SPECIALS */}
-      <section className="bg-[#FFFDF5] py-14 border-b border-amber-100">
-        <div className="max-w-7xl mx-auto px-4 space-y-7">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-orange-600 flex items-center gap-1.5">
-                <IceCream className="w-3.5 h-3.5" /> Frozen Delights
-              </p>
-              <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">
-                Ice Cream Specials &amp; Frozen Foods
-              </h2>
-            </div>
-            <Link to="/category/ice-creams-frozen" className="text-xs font-bold text-emerald-700 hover:underline">
-              Explore all ice creams →
-            </Link>
-          </div>
-          <ProductGrid products={iceCreamProducts} loading={catalogLoading} />
-        </div>
-      </section>
-
-      {/* 6. BEAUTY AND PERSONAL CARE */}
-      <section className="bg-emerald-50/50 py-14 border-b border-emerald-900/10">
-        <div className="max-w-7xl mx-auto px-4 space-y-7">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                Daily Glow &amp; Hygiene
-              </p>
-              <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">
-                Beauty and Personal Care
-              </h2>
-            </div>
-            <div className="flex gap-3 text-xs font-bold">
-              <Link to="/category/beauty-cosmetics" className="text-emerald-700 hover:underline">
-                Beauty →
-              </Link>
-              <Link to="/category/personal-care" className="text-orange-600 hover:underline">
-                Personal Care →
-              </Link>
-            </div>
-          </div>
-          <ProductGrid products={beautyAndCareProducts} loading={catalogLoading} />
-        </div>
-      </section>
-
-      {/* 7. STATIONERY AND SCHOOL SUPPLIES */}
-      <section className="bg-white py-14 border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 space-y-7">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-orange-600 flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5" /> Study &amp; Office
-              </p>
-              <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">
-                Stationery and School Supplies
-              </h2>
-            </div>
-            <Link to="/category/stationery-school" className="text-xs font-bold text-emerald-700 hover:underline">
-              Shop Stationery →
-            </Link>
-          </div>
-          <ProductGrid products={stationeryProducts} loading={catalogLoading} />
-        </div>
-      </section>
-
-      {/* 8. BEST-SELLING PRODUCTS */}
-      <section className="bg-[#FAF8F2] py-16 border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 space-y-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-orange-600 flex items-center gap-1.5">
-                <Award className="w-3.5 h-3.5" /> Customer Favorites
-              </p>
-              <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">
-                Best-Selling Products
-              </h2>
-            </div>
-            <Link to="/shop?sort=popularity" className="text-xs font-bold text-emerald-700 hover:underline">
-              Shop all best sellers →
-            </Link>
-          </div>
-          <ProductGrid products={bestSellers} loading={catalogLoading} />
-        </div>
-      </section>
-
-      {/* 9. NEW ARRIVALS */}
-      <section className="bg-white py-14 border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 space-y-7">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-                Just Landed
-              </p>
-              <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">
-                New Arrivals Across Departments
-              </h2>
-            </div>
-            <Link to="/shop?sort=newest" className="text-xs font-bold text-emerald-700 hover:underline">
-              See all new arrivals →
-            </Link>
-          </div>
-          <ProductGrid products={newArrivals} loading={catalogLoading} />
-        </div>
-      </section>
-
-      {/* 10. POPULAR BRANDS */}
-      <section className="bg-emerald-50/60 py-14 border-b border-emerald-900/10">
-        <div className="max-w-7xl mx-auto px-4 space-y-7">
-          <div className="text-center max-w-xl mx-auto space-y-1.5">
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-              Trusted Quality
-            </p>
-            <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-emerald-950">
-              Popular Brands at AVRION
-            </h2>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            {POPULAR_BRANDS.map((brand) => (
-              <Link
-                key={brand.name}
-                to={`/shop?q=${encodeURIComponent(brand.name)}`}
-                className="bg-white rounded-2xl border border-emerald-900/10 shadow-card p-5 text-center hover:-translate-y-1 hover:shadow-card-hover transition"
-              >
-                <p className="font-display font-extrabold text-sm sm:text-base text-emerald-900">
-                  {brand.name}
-                </p>
-                <p className="text-xs text-orange-600 font-semibold mt-1">{brand.tagline}</p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 11. WHY CHOOSE AVRION */}
-      <section className="relative bg-[#E6F7EE] border-b border-emerald-900/10 py-16 overflow-hidden">
-        <ProduceBackdrop variant="green" />
-        <div className="max-w-7xl mx-auto px-4 space-y-8 relative z-10">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-              The AVRION Promise
-            </p>
-            <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-emerald-950">
-              Why Choose AVRION Supermarket?
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {/* 15. WHY CHOOSE AVRION */}
+        <section className="bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.05)] rounded-md p-4 sm:p-6 space-y-4">
+          <h2 className="font-display font-bold text-lg text-slate-900">
+            Why Shop at AVRION SUPERMARKET
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {whyChooseUsItems.map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.title}
-                  className="bg-white rounded-2xl border border-emerald-900/10 shadow-card p-6 space-y-3"
+                  className="rounded-md border border-slate-200/80 bg-[#FAF8F2] p-4 space-y-2"
                 >
-                  <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${item.color}`}>
-                    <Icon className="w-6 h-6" />
+                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${item.color}`}>
+                    <Icon className="w-5 h-5" />
                   </div>
-                  <h3 className="font-display font-bold text-base text-slate-900">
-                    {item.title}
-                  </h3>
+                  <h3 className="font-display font-bold text-sm text-slate-900">{item.title}</h3>
                   <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
                 </div>
               );
             })}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 12. CUSTOMER REVIEWS & NEWSLETTER */}
-      <section className="relative bg-[#FAF6EC] py-16 overflow-hidden">
-        <ProduceBackdrop variant="warm" />
-        <div className="max-w-7xl mx-auto px-4 space-y-14 relative z-10">
-          <div className="space-y-8">
-            <div className="text-center max-w-xl mx-auto space-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-orange-600">
-                Verified Shoppers
-              </p>
-              <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">
+        {/* 16. CUSTOMER REVIEWS + NEWSLETTER */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+          <div className="lg:col-span-8 bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.05)] rounded-md p-4 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display font-bold text-lg text-slate-900">
                 Customer Reviews
               </h2>
+              <span className="text-xs font-semibold text-emerald-700">Verified Shoppers</span>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
               {CUSTOMER_TESTIMONIALS.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white rounded-3xl border border-amber-900/10 shadow-card p-6 space-y-4"
+                  className="rounded-md border border-slate-200 bg-[#FAF8F2] p-4 space-y-2.5 flex flex-col justify-between"
                 >
-                  <div className="flex items-center gap-1">
-                    {Array.from({ length: item.rating }).map((_, idx) => (
-                      <Star key={idx} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                    ))}
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-0.5">
+                      {Array.from({ length: item.rating }).map((_, idx) => (
+                        <Star key={idx} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                      ))}
+                    </div>
+                    <p className="text-xs text-slate-700 leading-relaxed">
+                      &ldquo;{item.quote}&rdquo;
+                    </p>
                   </div>
-                  <p className="text-sm text-slate-700 leading-relaxed">
-                    &ldquo;{item.quote}&rdquo;
-                  </p>
-                  <div className="pt-3 border-t border-slate-100">
+                  <div className="pt-2 border-t border-slate-200">
                     <p className="text-xs font-bold text-slate-900">{item.name}</p>
                     <p className="text-[11px] font-medium text-emerald-700">{item.role}</p>
                   </div>
@@ -466,47 +432,42 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Newsletter */}
-          <div className="bg-gradient-to-r from-emerald-800 to-emerald-700 rounded-3xl p-8 sm:p-10 text-center text-white shadow-card-hover max-w-4xl mx-auto space-y-4">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-bold">
-              Weekly Supermarket Flyers &amp; Coupons
-            </span>
-            <h2 className="font-display font-extrabold text-2xl sm:text-3xl">
-              Get Fresh Deals Delivered to Your Inbox
-            </h2>
-            <p className="text-xs sm:text-sm text-emerald-100 max-w-lg mx-auto">
-              Subscribe for weekend produce discounts, pantry bundle offers, and exclusive member promo codes.
-            </p>
+          <div className="lg:col-span-4 bg-gradient-to-br from-emerald-800 to-emerald-900 rounded-md p-6 text-white flex flex-col justify-between gap-4 shadow-sm">
+            <div className="space-y-2">
+              <span className="inline-block px-2.5 py-0.5 rounded bg-amber-400 text-emerald-950 text-[10px] font-extrabold uppercase tracking-wider">
+                Store Pickup Deals
+              </span>
+              <h2 className="font-display font-extrabold text-xl">
+                Get Weekly Store Flyers &amp; Coupons
+              </h2>
+              <p className="text-xs text-emerald-100 leading-relaxed">
+                Subscribe for weekend harvest prices and use code <strong className="text-amber-300">AVRION10</strong> on store pickup orders.
+              </p>
+            </div>
 
             {subscribed ? (
-              <div className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white text-emerald-900 text-sm font-semibold">
-                <MailCheck className="w-4 h-4 text-emerald-600" />
-                Subscribed! Use code <strong className="text-orange-600">AVRION10</strong> at checkout.
+              <div className="flex items-center gap-2 px-4 py-3 rounded-md bg-white text-emerald-900 text-xs font-bold">
+                <MailCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                Subscribed! Apply code AVRION10 at checkout.
               </div>
             ) : (
-              <form
-                onSubmit={handleNewsletter}
-                className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto pt-1"
-              >
+              <form onSubmit={handleNewsletter} className="space-y-2.5">
                 <input
                   type="email"
                   required
                   value={newsletterEmail}
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   placeholder="Enter your email address"
-                  className="w-full rounded-xl bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-400 outline-none"
+                  className="w-full rounded-md bg-white px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 outline-none"
                 />
-                <button
-                  type="submit"
-                  className="btn-accent px-6 py-3 shrink-0"
-                >
-                  Subscribe
+                <button type="submit" className="btn-accent w-full py-2.5 text-xs">
+                  Subscribe for Offers
                 </button>
               </form>
             )}
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

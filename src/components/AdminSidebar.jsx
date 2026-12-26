@@ -6,6 +6,7 @@ import {
   ShoppingCart,
   TicketPercent,
   Image as ImageIcon,
+  MessageSquareHeart,
   Users,
   ArrowLeft,
 } from 'lucide-react';
@@ -16,7 +17,8 @@ const ADMIN_TABS = [
   { id: 'products', label: 'Products & Stock', icon: Package },
   { id: 'pricing', label: 'Price & CSV Manager', icon: IndianRupee },
   { id: 'categories', label: 'Categories', icon: FolderTree },
-  { id: 'orders', label: 'Customer Orders', icon: ShoppingCart },
+  { id: 'orders', label: 'Orders, Bills & Payments', icon: ShoppingCart },
+  { id: 'feedback', label: 'Feedback & Ratings', icon: MessageSquareHeart },
   { id: 'coupons', label: 'Discounts & Coupons', icon: TicketPercent },
   { id: 'banners', label: 'Promo Banners', icon: ImageIcon },
   { id: 'customers', label: 'Customers', icon: Users },

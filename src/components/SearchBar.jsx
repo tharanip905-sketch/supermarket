@@ -97,20 +97,26 @@ export default function SearchBar({ className = '', onNavigate }) {
             setQuery(e.target.value);
             setOpen(true);
           }}
-          placeholder="Search fruits, ice creams, beauty, electronics..."
+          placeholder="Search for Products, Brands and More across AVRION"
           aria-label="Search products, categories, or brands"
-          className="w-full rounded-xl bg-[#FAF8F2] border border-emerald-900/15 pl-10 pr-9 py-2.5 text-sm text-slate-800 placeholder-slate-400 outline-none transition focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/15"
+          className="w-full rounded-md bg-[#EEF5F1] border border-emerald-700/15 pl-10 pr-24 py-2 text-sm text-slate-800 placeholder-slate-500 outline-none transition focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/15"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery('')}
             aria-label="Clear search"
-            className="absolute right-3 text-slate-400 hover:text-slate-700"
+            className="absolute right-20 text-slate-400 hover:text-slate-700"
           >
             <X className="w-3.5 h-3.5" />
           </button>
         )}
+        <button
+          type="submit"
+          className="absolute right-1 px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+        >
+          Search
+        </button>
       </form>
 
       {open && query.trim().length > 0 && (

@@ -24,7 +24,8 @@ import {
 } from '../services/storeService';
 import Wishlist from '../components/Wishlist';
 import ProductGrid from '../components/ProductGrid';
-import { formatCurrency, formatDate } from '../utils/format';
+import InvoiceModal from '../components/InvoiceModal';
+import { ORDER_STATUS_LABELS, formatCurrency, formatDate } from '../utils/format';
 
 export default function CustomerDashboardPage() {
   const navigate = useNavigate();
@@ -41,6 +42,7 @@ export default function CustomerDashboardPage() {
   const [orders, setOrders] = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState(false);
+  const [invoiceOrder, setInvoiceOrder] = useState(null);
 
   const [displayName, setDisplayName] = useState(
     userProfile?.displayName || user?.displayName || ''
@@ -250,40 +252,62 @@ export default function CustomerDashboardPage() {
                 No orders yet
               </p>
               <p className="text-xs text-slate-500">
-                Orders you place with Razorpay or Cash on Delivery will appear here with live tracking.
+                Store pickup orders placed with Pay Online or Cash at Store will appear here with live status and bills.
               </p>
               <Link to="/shop" className="btn-primary text-xs inline-flex">
                 Start Shopping
               </Link>
             </div>
           ) : (
-            orders.map((order) => (
-              <div
-                key={order.id}
-                className="market-card p-5 flex flex-wrap items-center justify-between gap-4"
-              >
-                <div className="space-y-1">
-                  <p className="text-sm font-bold text-slate-900">{order.id}</p>
-                  <p className="text-xs text-slate-500">
-                    {formatDate(order.createdAt)} • {order.items?.length || 0} items
-                  </p>
+            <>
+              {orders.map((order) => (
+                <div
+                  key={order.id}
+                  className="market-card p-5 flex flex-wrap items-center justify-between gap-4"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-sm font-bold text-slate-900">{order.id}</p>
+                      {order.billNumber && (
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FAF8F2] border border-slate-200 text-slate-600">
+                          {order.billNumber}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      {formatDate(order.createdAt)} • {order.items?.length || 0} items •{' '}
+                      {order.paymentMethod === 'cash_at_store' ? 'Cash at Store' : 'Pay Online'}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 border border-emerald-200 text-emerald-800">
+                      {ORDER_STATUS_LABELS[order.status] || order.status}
+                    </span>
+                    <span className="text-sm font-extrabold text-emerald-900">
+                      {formatCurrency(order.totalAmount)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setInvoiceOrder(order)}
+                      className="btn-outline py-2 px-3 text-xs"
+                    >
+                      View Bill
+                    </button>
+                    <Link
+                      to={`/track-order/${order.id}`}
+                      className="btn-primary py-2 px-3.5 text-xs"
+                    >
+                      {order.status === 'completed' ? 'Track / Rate' : 'Track Order'}
+                    </Link>
+                  </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <span className="px-3 py-1 rounded-full text-xs font-bold capitalize bg-emerald-50 border border-emerald-200 text-emerald-800">
-                    {order.status}
-                  </span>
-                  <span className="text-sm font-extrabold text-emerald-900">
-                    {formatCurrency(order.totalAmount)}
-                  </span>
-                  <Link
-                    to={`/track-order/${order.id}`}
-                    className="btn-outline py-2 px-3.5 text-xs"
-                  >
-                    Track Order
-                  </Link>
-                </div>
-              </div>
-            ))
+              ))}
+              <InvoiceModal
+                order={invoiceOrder}
+                open={Boolean(invoiceOrder)}
+                onClose={() => setInvoiceOrder(null)}
+              />
+            </>
           )}
         </div>
       )}

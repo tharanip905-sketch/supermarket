@@ -1,94 +1,122 @@
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Leaf, ShoppingBag, ShieldCheck, Truck, Star } from 'lucide-react';
-import ProduceBackdrop from './ProduceBackdrop';
+import { ArrowRight, ChevronLeft, ChevronRight, Tag } from 'lucide-react';
+
+const HERO_SLIDES = [
+  {
+    id: 'slide-1',
+    badge: 'MEGA SUPERMARKET FEST • CODE AVRION10',
+    title: 'Fresh Groceries & Daily Essentials',
+    subtitle: 'Farm produce, staples, electronics & home picks ready for Express Store Pickup.',
+    priceCallout: 'From ₹29 • Save up to 35%',
+    ctaText: 'Shop Marketplace',
+    ctaLink: '/shop',
+    image: '/images/supermart-hero.jpg',
+    overlayClass: 'from-emerald-950/90 via-emerald-900/75 to-transparent',
+  },
+  {
+    id: 'slide-2',
+    badge: 'MORNING HARVEST • ZERO PICKUP FEE',
+    title: 'Farm Fruits, Crisp Veggies & Dairy',
+    subtitle: 'Handpicked every morning and packed fresh for your chosen store pickup slot.',
+    priceCallout: 'Pay Online or Cash at Store',
+    ctaText: 'Explore Fresh Produce',
+    ctaLink: '/category/fruits',
+    image: '/images/offer-fresh-produce.jpg',
+    overlayClass: 'from-slate-950/85 via-emerald-950/70 to-transparent',
+  },
+  {
+    id: 'slide-3',
+    badge: 'ICE CREAMS, BEAUTY & HOME KITCHEN',
+    title: '23 Departments Under One Roof',
+    subtitle: 'Everything You Need, All in One Place — transparent Indian retail prices & PDF bills.',
+    priceCallout: 'Browse All Deals',
+    ctaText: 'See Today’s Deals',
+    ctaLink: '/shop?sort=price-asc',
+    image: '/images/categories/ice-creams.jpg',
+    overlayClass: 'from-amber-950/85 via-slate-900/70 to-transparent',
+  },
+];
 
 export default function HeroSection() {
+  const [slideIdx, setSlideIdx] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5500);
+    return () => clearInterval(timer);
+  }, []);
+
+  const slide = HERO_SLIDES[slideIdx];
+
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-emerald-100/80 via-[#EFFAF3] to-[#FAF8F2] border-b border-emerald-900/10 pt-10 pb-14 lg:pt-16 lg:pb-20">
-      <ProduceBackdrop variant="green" />
+    <section className="relative overflow-hidden bg-white rounded-md border border-slate-200/80 shadow-sm">
+      <div className="relative h-[220px] sm:h-[260px] lg:h-[300px] w-full">
+        <img
+          src={slide.image}
+          alt={slide.title}
+          className="w-full h-full object-cover"
+        />
+        <div
+          className={`absolute inset-0 bg-gradient-to-r ${slide.overlayClass} flex items-center`}
+        >
+          <div className="px-10 sm:px-14 lg:px-16 max-w-2xl space-y-2.5 sm:space-y-3 text-white">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-amber-400 text-emerald-950 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider">
+              <Tag className="w-3 h-3" /> {slide.badge}
+            </span>
 
-      <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
-        {/* Left Copy */}
-        <div className="lg:col-span-6 space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full bg-white border border-emerald-200 shadow-sm px-4 py-1.5 text-xs font-semibold text-emerald-800">
-            <Leaf className="w-3.5 h-3.5 text-emerald-600" />
-            <span>AVRION SUPERMARKET • Everything You Need, All in One Place.</span>
-          </div>
+            <h1 className="font-display font-extrabold text-xl sm:text-3xl lg:text-4xl leading-tight">
+              {slide.title}
+            </h1>
 
-          <h1 className="font-display font-extrabold text-4xl sm:text-5xl xl:text-[3.4rem] tracking-tight leading-[1.1] text-emerald-950">
-            Fresh Choices.{' '}
-            <span className="text-emerald-600 block sm:inline">Better Living.</span>
-          </h1>
+            <p className="text-xs sm:text-sm text-emerald-50/90 max-w-lg line-clamp-2">
+              {slide.subtitle}
+            </p>
 
-          <p className="text-base sm:text-lg text-slate-700 max-w-xl leading-relaxed">
-            Everything you need, all in one place—delivered to your doorstep. Shop farm-fresh fruits,
-            vegetables, groceries, ice creams, beauty, stationery, electronics, fashion, and home essentials.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3.5 pt-1">
-            <Link to="/shop" className="btn-primary px-7 py-3.5 text-sm tracking-wide uppercase">
-              <ShoppingBag className="w-4 h-4" /> SHOP NOW
-            </Link>
-            <a
-              href="#categories"
-              className="btn-outline px-7 py-3.5 text-sm tracking-wide uppercase"
-            >
-              EXPLORE PRODUCTS <ArrowRight className="w-4 h-4" />
-            </a>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3 pt-3 max-w-lg">
-            <div className="bg-white rounded-2xl border border-emerald-900/10 shadow-sm p-3.5">
-              <p className="text-lg font-extrabold text-emerald-700">23 Aisles</p>
-              <p className="text-[11px] font-medium text-slate-600">All-in-one store</p>
-            </div>
-            <div className="bg-white rounded-2xl border border-emerald-900/10 shadow-sm p-3.5">
-              <p className="text-lg font-extrabold text-orange-500 flex items-center gap-1">
-                4.9 <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-              </p>
-              <p className="text-[11px] font-medium text-slate-600">Happy families</p>
-            </div>
-            <div className="bg-white rounded-2xl border border-emerald-900/10 shadow-sm p-3.5">
-              <p className="text-lg font-extrabold text-emerald-900">90 Min</p>
-              <p className="text-[11px] font-medium text-slate-600">Doorstep delivery</p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                to={slide.ctaLink}
+                className="inline-flex items-center gap-1.5 rounded-md bg-orange-500 hover:bg-orange-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow transition"
+              >
+                {slide.ctaText} <ArrowRight className="w-4 h-4" />
+              </Link>
+              <span className="text-xs font-bold text-amber-300">{slide.priceCallout}</span>
             </div>
           </div>
         </div>
 
-        {/* Right Large Supermarket Shopping Image */}
-        <div className="lg:col-span-6 relative">
-          <div className="relative rounded-3xl overflow-hidden bg-white border-4 border-white shadow-card-hover aspect-[4/3] sm:aspect-[16/12]">
-            <img
-              src="/images/supermart-hero.jpg"
-              alt="Fresh fruits, vegetables, and groceries in an AVRION supermarket basket"
-              className="w-full h-full object-cover"
+        {/* Signature Flipkart Edge Navigation Tabs */}
+        <button
+          type="button"
+          onClick={() => setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+          aria-label="Previous banner"
+          className="absolute left-0 top-1/2 -translate-y-1/2 h-20 w-8 sm:w-10 rounded-r-md bg-white/95 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length)}
+          aria-label="Next banner"
+          className="absolute right-0 top-1/2 -translate-y-1/2 h-20 w-8 sm:w-10 rounded-l-md bg-white/95 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
+
+        {/* Bottom Indicators */}
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 bg-slate-900/40 px-2.5 py-1 rounded-full">
+          {HERO_SLIDES.map((s, idx) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setSlideIdx(idx)}
+              aria-label={`Show slide ${idx + 1}`}
+              className={`h-1.5 rounded-full transition-all ${
+                idx === slideIdx ? 'w-6 bg-white' : 'w-1.5 bg-white/50'
+              }`}
             />
-
-            <div className="absolute top-4 left-4 rounded-full bg-orange-500 text-white px-3.5 py-1.5 text-xs font-bold shadow-md">
-              Today&apos;s Fresh Harvest
-            </div>
-
-            <div className="hidden sm:grid grid-cols-2 gap-3 absolute bottom-4 left-4 right-4">
-              <div className="bg-white/95 rounded-2xl p-3 shadow-md border border-emerald-100 flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-emerald-100 text-emerald-700 shrink-0">
-                  <Truck className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-900 truncate">Free Delivery</p>
-                  <p className="text-[11px] text-slate-600 truncate">Orders ₹999+</p>
-                </div>
-              </div>
-              <div className="bg-white/95 rounded-2xl p-3 shadow-md border border-amber-100 flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-amber-100 text-orange-600 shrink-0">
-                  <ShieldCheck className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-slate-900 truncate">100% Fresh Guarantee</p>
-                  <p className="text-[11px] text-slate-600 truncate">Razorpay &amp; COD</p>
-                </div>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>

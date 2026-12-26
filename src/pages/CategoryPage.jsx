@@ -1,10 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowUpDown, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import FilterSidebar from '../components/FilterSidebar';
 import ProductGrid from '../components/ProductGrid';
 import { useStore } from '../store/useStore';
 import { CATEGORY_ROUTE_ALIASES } from '../data/categoriesData';
+
+const SORT_TABS = [
+  { id: 'popularity', label: 'Popularity' },
+  { id: 'price-asc', label: 'Price -- Low to High' },
+  { id: 'price-desc', label: 'Price -- High to Low' },
+  { id: 'rating', label: 'Customer Rating' },
+  { id: 'newest', label: 'Newest First' },
+];
 
 export default function CategoryPage() {
   const { categoryId: rawCategoryId } = useParams();
@@ -21,6 +29,7 @@ export default function CategoryPage() {
   const [minRating, setMinRating] = useState(0);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sortBy, setSortBy] = useState('popularity');
+  const [visibleCount, setVisibleCount] = useState(12);
 
   const categories = useStore((s) => s.categories);
   const products = useStore((s) => s.products);
@@ -33,7 +42,12 @@ export default function CategoryPage() {
     setSelectedSubcategory(searchParams.get('sub') || alias?.subcategoryId || 'all');
     setSelectedBrand('all');
     setQueryText('');
+    setVisibleCount(12);
   }, [rawCategoryId, searchParams, alias?.subcategoryId]);
+
+  useEffect(() => {
+    setVisibleCount(12);
+  }, [queryText, selectedSubcategory, selectedBrand, maxPrice, minRating, inStockOnly, sortBy]);
 
   const categoryBrands = useMemo(() => {
     return Array.from(
@@ -120,152 +134,163 @@ export default function CategoryPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-10 space-y-8">
-      {/* Category Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-emerald-50 via-[#FFFDF9] to-amber-50 border border-emerald-900/10 shadow-card overflow-hidden">
-        <div className="grid grid-cols-1 md:grid-cols-12 items-center">
-          <div className="md:col-span-8 p-6 sm:p-8 space-y-3">
-            <Link
-              to="/shop"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" /> All Categories
-            </Link>
-            <h1 className="font-display font-extrabold text-2xl sm:text-4xl text-emerald-950">
-              {category.name}
-            </h1>
-            <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
-              {category.description}
-            </p>
+    <div className="bg-[#F1F4F2] min-h-screen py-3">
+      <div className="max-w-[1440px] mx-auto px-2.5 sm:px-4 space-y-3">
+        {/* Compact Category Banner + Subcategory Strip */}
+        <div className="bg-white border border-slate-200/80 shadow-sm rounded-md overflow-hidden">
+          <div className="grid grid-cols-1 md:grid-cols-12 items-center">
+            <div className="md:col-span-9 p-4 sm:p-6 space-y-2">
+              <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
+                <Link to="/" className="hover:text-emerald-700">Home</Link>
+                <span>/</span>
+                <Link to="/shop" className="hover:text-emerald-700">Marketplace</Link>
+                <span>/</span>
+                <span className="text-emerald-700 font-semibold">{category.name}</span>
+              </div>
+              <h1 className="font-display font-extrabold text-xl sm:text-2xl text-slate-900">
+                {category.name}
+              </h1>
+              <p className="text-xs text-slate-600 max-w-2xl">{category.description}</p>
+            </div>
+            <div className="md:col-span-3 h-32 md:h-36 overflow-hidden">
+              <img
+                src={category.image}
+                alt={category.name}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <div className="relative">
+          {subcategories.length > 0 && (
+            <div className="border-t border-slate-100 px-4 py-3 flex items-center gap-2.5 overflow-x-auto no-scrollbar bg-[#FAF8F2]">
+              <button
+                type="button"
+                onClick={() => setSelectedSubcategory('all')}
+                className={`px-3 py-1.5 rounded text-xs font-semibold whitespace-nowrap border transition ${
+                  selectedSubcategory === 'all'
+                    ? 'bg-emerald-600 border-emerald-600 text-white'
+                    : 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400'
+                }`}
+              >
+                All ({products.filter((p) => p.categoryId === categoryId).length})
+              </button>
+              {subcategories.map((sub) => {
+                const active = selectedSubcategory === sub.id;
+                return (
+                  <button
+                    key={sub.id}
+                    type="button"
+                    onClick={() => setSelectedSubcategory(active ? 'all' : sub.id)}
+                    className={`rounded p-1.5 pr-3 text-left border transition flex items-center gap-2 shrink-0 ${
+                      active
+                        ? 'bg-emerald-600 border-emerald-600 text-white'
+                        : 'bg-white border-slate-200 text-slate-800 hover:border-emerald-400'
+                    }`}
+                  >
+                    <img
+                      src={sub.image || category.image}
+                      alt={sub.name}
+                      loading="lazy"
+                      className="w-7 h-7 rounded object-cover shrink-0"
+                    />
+                    <span className="text-xs font-semibold whitespace-nowrap">{sub.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Main 2-Column Flipkart Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+          <div className="lg:col-span-3">
+            <FilterSidebar
+              hideCategoryFilter
+              subcategories={subcategories}
+              selectedSubcategory={selectedSubcategory}
+              onSelectSubcategory={setSelectedSubcategory}
+              brands={categoryBrands}
+              selectedBrand={selectedBrand}
+              onSelectBrand={setSelectedBrand}
+              maxPrice={maxPrice}
+              onPriceChange={setMaxPrice}
+              minRating={minRating}
+              onRatingChange={setMinRating}
+              inStockOnly={inStockOnly}
+              onInStockChange={setInStockOnly}
+              onReset={resetAll}
+            />
+          </div>
+
+          <div className="lg:col-span-9 bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.05)] rounded-md p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p className="text-xs text-slate-600">
+                Showing{' '}
+                <strong className="text-slate-900">
+                  1 – {Math.min(visibleCount, filteredProducts.length)}
+                </strong>{' '}
+                of <strong className="text-slate-900">{filteredProducts.length}</strong> results in{' '}
+                <strong>{category.name}</strong>
+              </p>
+
+              <div className="relative min-w-[200px]">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                 <input
                   type="search"
                   value={queryText}
                   onChange={(e) => setQueryText(e.target.value)}
-                  placeholder="Search in aisle..."
-                  className="market-input pl-9 py-2 text-xs w-48"
+                  placeholder="Search inside department..."
+                  className="market-input pl-9 py-1.5 text-xs"
                 />
               </div>
-
-              <div className="flex items-center gap-2">
-                <ArrowUpDown className="w-4 h-4 text-emerald-700" />
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                  aria-label="Sort category products"
-                  className="market-input py-2 text-xs w-44"
-                >
-                  <option value="popularity">Sort: Popularity</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                  <option value="rating">Highest Rated</option>
-                  <option value="newest">Newest</option>
-                </select>
-              </div>
             </div>
-          </div>
 
-          <div className="md:col-span-4 h-44 md:h-56 overflow-hidden">
-            <img
-              src={category.image}
-              alt={category.name}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* Subcategory Visual Cards */}
-      {subcategories.length > 0 && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-              Shop by Subcategory
-            </p>
-            {selectedSubcategory !== 'all' && (
-              <button
-                type="button"
-                onClick={() => setSelectedSubcategory('all')}
-                className="text-xs font-semibold text-orange-600 hover:underline"
-              >
-                Show All Subcategories
-              </button>
-            )}
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-            {subcategories.map((sub) => {
-              const active = selectedSubcategory === sub.id;
-              return (
+            {/* Horizontal Sort Bar */}
+            <div className="flex items-center gap-5 overflow-x-auto border-b border-slate-200 no-scrollbar text-xs">
+              <span className="font-bold text-slate-800 shrink-0 pb-2.5">Sort By</span>
+              {SORT_TABS.map((tab) => (
                 <button
-                  key={sub.id}
+                  key={tab.id}
                   type="button"
-                  onClick={() => setSelectedSubcategory(active ? 'all' : sub.id)}
-                  className={`rounded-2xl p-2.5 text-left border transition flex items-center gap-3 ${
-                    active
-                      ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
-                      : 'bg-white border-slate-200 text-slate-800 hover:border-emerald-400'
+                  onClick={() => setSortBy(tab.id)}
+                  className={`pb-2.5 whitespace-nowrap border-b-2 transition ${
+                    sortBy === tab.id
+                      ? 'border-emerald-600 text-emerald-700 font-bold'
+                      : 'border-transparent text-slate-600 hover:text-slate-900 font-medium'
                   }`}
                 >
-                  <img
-                    src={sub.image || category.image}
-                    alt={sub.name}
-                    loading="lazy"
-                    className="w-11 h-11 rounded-xl object-cover shrink-0 bg-[#FAF8F2]"
-                  />
-                  <span className="text-xs font-bold line-clamp-2">{sub.name}</span>
+                  {tab.label}
                 </button>
-              );
-            })}
+              ))}
+            </div>
+
+            <ProductGrid
+              products={filteredProducts.slice(0, visibleCount)}
+              loading={catalogLoading}
+              onResetFilters={resetAll}
+            />
+
+            {!catalogLoading && filteredProducts.length > 0 && (
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-100">
+                <p className="text-xs text-slate-600">
+                  Showing{' '}
+                  <strong className="text-slate-900">
+                    {Math.min(visibleCount, filteredProducts.length)}
+                  </strong>{' '}
+                  of <strong className="text-slate-900">{filteredProducts.length}</strong> products
+                </p>
+                {visibleCount < filteredProducts.length && (
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((c) => c + 12)}
+                    className="btn-outline px-6 py-2 text-xs"
+                  >
+                    Load More Products ({filteredProducts.length - visibleCount} remaining)
+                  </button>
+                )}
+              </div>
+            )}
           </div>
-        </div>
-      )}
-
-      {/* Category Pills Quick Switch */}
-      <div className="flex gap-2 overflow-x-auto pb-2">
-        {categories.map((cat) => (
-          <Link
-            key={cat.id}
-            to={`/category/${cat.id}`}
-            className={`px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap border transition font-semibold ${
-              cat.id === categoryId
-                ? 'bg-emerald-600 border-emerald-600 text-white'
-                : 'bg-white border-slate-200 text-slate-700 hover:bg-emerald-50'
-            }`}
-          >
-            {cat.shortName || cat.name}
-          </Link>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7">
-        <div className="lg:col-span-3">
-          <FilterSidebar
-            hideCategoryFilter
-            subcategories={subcategories}
-            selectedSubcategory={selectedSubcategory}
-            onSelectSubcategory={setSelectedSubcategory}
-            brands={categoryBrands}
-            selectedBrand={selectedBrand}
-            onSelectBrand={setSelectedBrand}
-            maxPrice={maxPrice}
-            onPriceChange={setMaxPrice}
-            minRating={minRating}
-            onRatingChange={setMinRating}
-            inStockOnly={inStockOnly}
-            onInStockChange={setInStockOnly}
-            onReset={resetAll}
-          />
-        </div>
-
-        <div className="lg:col-span-9">
-          <ProductGrid
-            products={filteredProducts}
-            loading={catalogLoading}
-            onResetFilters={resetAll}
-          />
         </div>
       </div>
     </div>

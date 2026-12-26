@@ -1,17 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  CheckCircle2,
   Database,
   Download,
   Edit3,
+  FileCheck2,
   FileSpreadsheet,
+  IndianRupee,
+  MessageSquareHeart,
   Plus,
+  Printer,
   RefreshCw,
   Save,
+  Star,
+  Store,
   Trash2,
   Upload,
 } from 'lucide-react';
 import AdminSidebar from '../components/AdminSidebar';
 import DashboardCards from '../components/DashboardCards';
+import InvoiceModal from '../components/InvoiceModal';
 import {
   bulkUpdateProductPricesAdmin,
   deleteBannerAdmin,
@@ -20,6 +28,7 @@ import {
   deleteProductAdmin,
   fetchAdminOverviewData,
   seedDemoCatalogToFirestore,
+  updateOrderFieldsAdmin,
   updateOrderStatusAdmin,
   uploadAssetToStorage,
   upsertBannerAdmin,
@@ -28,15 +37,29 @@ import {
   upsertProductAdmin,
 } from '../services/storeService';
 import { useStore } from '../store/useStore';
-import { calcDiscountPercent, formatCurrency, formatDate, slugify } from '../utils/format';
+import {
+  ORDER_STATUS_LABELS,
+  calcDiscountPercent,
+  formatCurrency,
+  formatDate,
+  slugify,
+} from '../utils/format';
 import { ALL_CATEGORIES } from '../data/categoriesData';
 import { createPlaceholderImage } from '../data/productImages';
 
-const ORDER_STATUSES = ['processing', 'packed', 'shipped', 'delivered', 'cancelled'];
+const ORDER_STATUSES = [
+  'new_order',
+  'accepted',
+  'preparing',
+  'ready_for_pickup',
+  'completed',
+  'cancelled',
+];
 
 export default function AdminDashboardPage() {
   const [activeTab, setActiveTab] = useState('overview');
   const [loading, setLoading] = useState(true);
+  const [invoiceOrder, setInvoiceOrder] = useState(null);
   const [data, setData] = useState({
     products: [],
     categories: [],
@@ -44,6 +67,7 @@ export default function AdminDashboardPage() {
     customers: [],
     coupons: [],
     banners: [],
+    feedback: [],
   });
 
   const addToast = useStore((s) => s.addToast);
@@ -522,12 +546,56 @@ export default function AdminDashboardPage() {
 
   async function handleOrderStatusChange(order, nextStatus) {
     await updateOrderStatusAdmin(order.id, nextStatus, order.userId);
+    const label = ORDER_STATUS_LABELS[nextStatus] || nextStatus;
     addToast({
       type: 'success',
       title: 'Order Updated',
-      message: `${order.id} → ${nextStatus} (customer notified)`,
+      message: `${order.id} → ${label} (customer notified)`,
     });
     await loadData();
+  }
+
+  async function handleToggleCollectedItem(order, itemIdx) {
+    const nextItems = (order.items || []).map((item, idx) =>
+      idx === itemIdx ? { ...item, collected: !item.collected } : item
+    );
+    await updateOrderFieldsAdmin(order.id, { items: nextItems });
+    setData((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) => (o.id === order.id ? { ...o, items: nextItems } : o)),
+    }));
+  }
+
+  async function handlePrepareBill(order) {
+    const billNumber =
+      order.billNumber || `BILL-${(order.id || 'AVR').replace(/[^A-Z0-9]/gi, '').slice(-8)}`;
+    await updateOrderFieldsAdmin(order.id, { billPrepared: true, billNumber });
+    setData((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) =>
+        o.id === order.id ? { ...o, billPrepared: true, billNumber } : o
+      ),
+    }));
+    addToast({
+      type: 'success',
+      title: 'Bill Prepared',
+      message: `${billNumber} is ready for ${order.id}.`,
+    });
+  }
+
+  async function handleMarkPaymentStatus(order, nextPaymentStatus) {
+    await updateOrderFieldsAdmin(order.id, { paymentStatus: nextPaymentStatus });
+    setData((prev) => ({
+      ...prev,
+      orders: prev.orders.map((o) =>
+        o.id === order.id ? { ...o, paymentStatus: nextPaymentStatus } : o
+      ),
+    }));
+    addToast({
+      type: 'success',
+      title: 'Payment Status Updated',
+      message: `${order.id} marked as ${nextPaymentStatus === 'paid' ? 'Paid' : 'Pending Store Cash'}.`,
+    });
   }
 
   async function handleSaveCoupon(e) {
@@ -1200,7 +1268,7 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        {/* ORDERS */}
+        {/* ORDERS, BILLING & PAYMENTS */}
         {activeTab === 'orders' && (
           <div className="space-y-4">
             {data.orders.length === 0 ? (
@@ -1208,39 +1276,282 @@ export default function AdminDashboardPage() {
                 No customer orders in Firestore yet.
               </div>
             ) : (
-              data.orders.map((order) => (
-                <div
-                  key={order.id}
-                  className="market-card p-5 flex flex-wrap items-center justify-between gap-4"
-                >
-                  <div className="space-y-1">
-                    <p className="text-sm font-bold text-slate-900">
-                      {order.id} • {order.customerName}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      {formatDate(order.createdAt)} • {order.paymentMethod?.toUpperCase()} ({order.paymentStatus})
-                    </p>
-                    <p className="text-xs text-slate-500">{order.shippingAddress}</p>
-                  </div>
+              data.orders.map((order) => {
+                const items = order.items || [];
+                const collectedCount = items.filter((i) => i.collected).length;
+                const isPaid = order.paymentStatus === 'paid';
+                const isCashAtStore =
+                  order.paymentMethod === 'cash_at_store' || order.paymentMethod === 'cod';
 
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-extrabold text-emerald-800">
-                      {formatCurrency(order.totalAmount)}
-                    </span>
-                    <select
-                      value={order.status}
-                      onChange={(e) => handleOrderStatusChange(order, e.target.value)}
-                      className="market-input py-1.5 text-xs w-36 capitalize"
-                    >
-                      {ORDER_STATUSES.map((st) => (
-                        <option key={st} value={st}>
-                          {st}
-                        </option>
-                      ))}
-                    </select>
+                return (
+                  <div key={order.id} className="market-card p-5 space-y-4">
+                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm font-bold text-slate-900">
+                            {order.id} • {order.customerName}
+                          </p>
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FAF8F2] border border-slate-200 text-slate-700">
+                            {order.billNumber || `BILL-${(order.id || '').slice(-8)}`}
+                          </span>
+                          <span
+                            className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+                              isPaid
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                                : 'bg-orange-50 border-orange-200 text-orange-700'
+                            }`}
+                          >
+                            {isCashAtStore ? 'Cash at Store' : 'Pay Online'} •{' '}
+                            {isPaid ? 'Paid' : 'Pending'}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500 flex flex-wrap items-center gap-2">
+                          <span>{formatDate(order.createdAt)}</span>
+                          <span>• Phone: {order.phone}</span>
+                          {order.pickupSlot && (
+                            <span className="text-emerald-700 font-semibold">
+                              • Slot: {order.pickupSlot}
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-[11px] text-slate-500 flex items-center gap-1">
+                          <Store className="w-3.5 h-3.5 text-emerald-600" />
+                          {order.pickupStore || STORE_INFO.address}
+                        </p>
+                        {order.pickupNotes && (
+                          <p className="text-xs text-orange-700 font-medium">
+                            Packing Note: {order.pickupNotes}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-base font-extrabold text-emerald-900 mr-1">
+                          {formatCurrency(order.totalAmount)}
+                        </span>
+                        <select
+                          value={order.status}
+                          onChange={(e) => handleOrderStatusChange(order, e.target.value)}
+                          className="market-input py-1.5 text-xs w-44 font-semibold"
+                        >
+                          {ORDER_STATUSES.map((st) => (
+                            <option key={st} value={st}>
+                              {ORDER_STATUS_LABELS[st] || st}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Collect Products Checklist */}
+                    <div className="bg-[#FAF8F2] border border-slate-200 rounded-2xl p-3.5 space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-slate-800">
+                          Collect Products Checklist ({collectedCount}/{items.length} packed)
+                        </span>
+                        {order.billPrepared && (
+                          <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
+                            <FileCheck2 className="w-3.5 h-3.5" /> Bill Prepared
+                          </span>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {items.map((item, idx) => (
+                          <label
+                            key={`${item.productId || idx}-${idx}`}
+                            className={`flex items-center justify-between gap-2 p-2 rounded-xl border text-xs cursor-pointer transition ${
+                              item.collected
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                                : 'bg-white border-slate-200 text-slate-700'
+                            }`}
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              <input
+                                type="checkbox"
+                                checked={Boolean(item.collected)}
+                                onChange={() => handleToggleCollectedItem(order, idx)}
+                                className="accent-emerald-600"
+                              />
+                              <span className="truncate font-medium">
+                                {item.name} × {item.quantity}
+                              </span>
+                            </span>
+                            <span className="font-bold shrink-0">
+                              {formatCurrency((item.unitPrice ?? item.price) * item.quantity)}
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Admin Quick Operations: Accept, Prepare Bill, Payment & Invoice */}
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      {order.status === 'new_order' && (
+                        <button
+                          type="button"
+                          onClick={() => handleOrderStatusChange(order, 'accepted')}
+                          className="btn-primary py-1.5 px-3 text-xs"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Accept Order
+                        </button>
+                      )}
+                      {order.status === 'accepted' && (
+                        <button
+                          type="button"
+                          onClick={() => handleOrderStatusChange(order, 'preparing')}
+                          className="btn-primary py-1.5 px-3 text-xs"
+                        >
+                          Start Preparing
+                        </button>
+                      )}
+                      {order.status === 'preparing' && (
+                        <button
+                          type="button"
+                          onClick={() => handleOrderStatusChange(order, 'ready_for_pickup')}
+                          className="btn-primary py-1.5 px-3 text-xs"
+                        >
+                          Mark Ready for Pickup
+                        </button>
+                      )}
+                      {order.status === 'ready_for_pickup' && (
+                        <button
+                          type="button"
+                          onClick={() => handleOrderStatusChange(order, 'completed')}
+                          className="btn-primary py-1.5 px-3 text-xs"
+                        >
+                          Complete Pickup
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => handlePrepareBill(order)}
+                        className="btn-outline py-1.5 px-3 text-xs"
+                      >
+                        <FileCheck2 className="w-3.5 h-3.5" />
+                        {order.billPrepared ? 'Bill Ready ✓' : 'Prepare Bill'}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setInvoiceOrder(order)}
+                        className="btn-outline py-1.5 px-3 text-xs"
+                      >
+                        <Printer className="w-3.5 h-3.5" /> View / Print Bill
+                      </button>
+
+                      {isCashAtStore && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleMarkPaymentStatus(
+                              order,
+                              isPaid ? 'pending_store_cash' : 'paid'
+                            )
+                          }
+                          className={`py-1.5 px-3 rounded-xl text-xs font-semibold border transition inline-flex items-center gap-1.5 ${
+                            isPaid
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                              : 'bg-orange-50 border-orange-200 text-orange-800 hover:bg-orange-100'
+                          }`}
+                        >
+                          <IndianRupee className="w-3.5 h-3.5" />
+                          {isPaid ? 'Store Cash Collected ✓' : 'Mark Cash Collected'}
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
+            )}
+          </div>
+        )}
+
+        {/* CUSTOMER FEEDBACK & RATINGS */}
+        {activeTab === 'feedback' && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                { key: 'productQuality', label: 'Product Quality' },
+                { key: 'pricing', label: 'Pricing & Offers' },
+                { key: 'shoppingExperience', label: 'Shopping Experience' },
+                { key: 'staffService', label: 'Staff Service' },
+              ].map((metric) => {
+                const count = data.feedback.length;
+                const avg = count
+                  ? (
+                      data.feedback.reduce(
+                        (sum, f) => sum + Number(f[metric.key] || 0),
+                        0
+                      ) / count
+                    ).toFixed(1)
+                  : '—';
+                return (
+                  <div key={metric.key} className="market-card p-5 space-y-1">
+                    <p className="text-xs font-semibold text-slate-500">{metric.label}</p>
+                    <p className="font-display font-extrabold text-2xl text-emerald-900 flex items-center gap-1.5">
+                      {avg} <Star className="w-5 h-5 fill-amber-400 text-amber-400" />
+                    </p>
+                    <p className="text-[11px] text-slate-500">{count} responses</p>
+                  </div>
+                );
+              })}
+            </div>
+
+            {data.feedback.length === 0 ? (
+              <div className="market-card rounded-3xl p-10 text-center space-y-2">
+                <MessageSquareHeart className="w-9 h-9 text-emerald-600 mx-auto" />
+                <p className="text-sm font-bold text-slate-900">No Customer Feedback Yet</p>
+                <p className="text-xs text-slate-500">
+                  Customers are invited to rate product quality, pricing, shopping experience, and staff service once an order is marked Completed.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {data.feedback.map((fb) => (
+                  <div key={fb.id} className="market-card p-5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-bold text-slate-900">
+                          {fb.customerName || 'Customer'} • Order {fb.orderId}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          {fb.billNumber ? `${fb.billNumber} • ` : ''}
+                          {formatDate(fb.createdAt)}
+                        </p>
+                      </div>
+                      <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 border border-emerald-200 text-emerald-800">
+                        Avg {fb.overallRating || 5} / 5 ★
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                      <div className="bg-[#FAF8F2] rounded-xl p-2.5 border border-slate-200">
+                        <span className="text-slate-500 block text-[11px]">Product Quality</span>
+                        <span className="font-bold text-slate-900">{fb.productQuality}/5 ★</span>
+                      </div>
+                      <div className="bg-[#FAF8F2] rounded-xl p-2.5 border border-slate-200">
+                        <span className="text-slate-500 block text-[11px]">Pricing</span>
+                        <span className="font-bold text-slate-900">{fb.pricing}/5 ★</span>
+                      </div>
+                      <div className="bg-[#FAF8F2] rounded-xl p-2.5 border border-slate-200">
+                        <span className="text-slate-500 block text-[11px]">Shopping Exp.</span>
+                        <span className="font-bold text-slate-900">{fb.shoppingExperience}/5 ★</span>
+                      </div>
+                      <div className="bg-[#FAF8F2] rounded-xl p-2.5 border border-slate-200">
+                        <span className="text-slate-500 block text-[11px]">Staff Service</span>
+                        <span className="font-bold text-slate-900">{fb.staffService}/5 ★</span>
+                      </div>
+                    </div>
+
+                    {fb.comment && (
+                      <p className="text-xs text-slate-700 bg-emerald-50/50 border border-emerald-100 rounded-xl p-3">
+                        “{fb.comment}”
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         )}
@@ -1436,6 +1747,12 @@ export default function AdminDashboardPage() {
             </table>
           </div>
         )}
+
+        <InvoiceModal
+          order={invoiceOrder}
+          open={Boolean(invoiceOrder)}
+          onClose={() => setInvoiceOrder(null)}
+        />
       </div>
     </div>
   );

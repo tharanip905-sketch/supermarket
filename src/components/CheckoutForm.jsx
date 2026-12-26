@@ -2,15 +2,16 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   CreditCard,
-  Truck,
   ShieldCheck,
-  MapPin,
+  Store,
+  Clock,
   Tag,
   AlertTriangle,
   Wallet,
+  CheckCircle2,
 } from 'lucide-react';
 import { useStore } from '../store/useStore';
-import { formatCurrency } from '../utils/format';
+import { formatCurrency, STORE_INFO } from '../utils/format';
 import { isFirebaseConfigured, isRazorpayConfigured } from '../lib/firebase';
 import {
   createCodOrderOnServer,
@@ -38,8 +39,8 @@ export default function CheckoutForm() {
   const userProfile = useStore((s) => s.userProfile);
   const cartItems = useStore((s) => s.cartItems);
   const appliedCoupon = useStore((s) => s.appliedCoupon);
-  const deliveryMethod = useStore((s) => s.deliveryMethod);
-  const setDeliveryMethod = useStore((s) => s.setDeliveryMethod);
+  const pickupSlot = useStore((s) => s.pickupSlot);
+  const setPickupSlot = useStore((s) => s.setPickupSlot);
   const applyCouponCode = useStore((s) => s.applyCouponCode);
   const removeCoupon = useStore((s) => s.removeCoupon);
   const getCartSummary = useStore((s) => s.getCartSummary);
@@ -50,10 +51,8 @@ export default function CheckoutForm() {
     userProfile?.displayName || user?.displayName || ''
   );
   const [phone, setPhone] = useState(userProfile?.phone || '');
-  const [address, setAddress] = useState(userProfile?.addresses?.[0]?.line || '');
-  const [city, setCity] = useState(userProfile?.addresses?.[0]?.city || '');
-  const [pincode, setPincode] = useState(userProfile?.addresses?.[0]?.pincode || '');
-  const [paymentMethod, setPaymentMethod] = useState('razorpay');
+  const [customerNotes, setCustomerNotes] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState('pay_online'); // 'pay_online' | 'cash_at_store'
   const [couponInput, setCouponInput] = useState('');
   const [couponMessage, setCouponMessage] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -63,22 +62,10 @@ export default function CheckoutForm() {
     if (userProfile) {
       setCustomerName((prev) => prev || userProfile.displayName || '');
       setPhone((prev) => prev || userProfile.phone || '');
-      const primaryAddr = userProfile.addresses?.[0];
-      if (primaryAddr) {
-        setAddress((prev) => prev || primaryAddr.line || '');
-        setCity((prev) => prev || primaryAddr.city || '');
-        setPincode((prev) => prev || primaryAddr.pincode || '');
-      }
     }
   }, [userProfile]);
 
   const summary = getCartSummary();
-
-  function handleSelectSavedAddress(addr) {
-    setAddress(addr.line || '');
-    setCity(addr.city || '');
-    setPincode(addr.pincode || '');
-  }
 
   function handleApplyCoupon(e) {
     e.preventDefault();
@@ -89,16 +76,13 @@ export default function CheckoutForm() {
 
   function validateForm() {
     if (!customerName.trim() || customerName.trim().length < 2) {
-      return 'Please enter the recipient full name.';
+      return 'Please enter your full name for store billing.';
     }
     if (!/^\+?[0-9\s-]{10,15}$/.test(phone.trim())) {
-      return 'Please enter a valid 10–15 digit phone number.';
-    }
-    if (!address.trim() || !city.trim() || !/^[0-9]{5,6}$/.test(pincode.trim())) {
-      return 'Please complete street address, city, and valid postal code.';
+      return 'Please enter a valid 10–15 digit mobile number.';
     }
     if (!cartItems.length) {
-      return 'Your cart is empty.';
+      return 'Your shopping cart is empty.';
     }
     return null;
   }
@@ -115,17 +99,18 @@ export default function CheckoutForm() {
 
     if (!isFirebaseConfigured) {
       setError(
-        'Backend order & payment verification require Firebase Cloud Functions. Configure .env and deploy functions/ to place live orders.'
+        'Live order placement and Razorpay verification require Firebase Cloud Functions. Configure .env and deploy functions/ to submit live store-pickup orders.'
       );
       return;
     }
 
-    const fullAddress = `${address.trim()}, ${city.trim()} - ${pincode.trim()}`;
     const orderPayload = {
       customerName: customerName.trim(),
       phone: phone.trim(),
-      shippingAddress: fullAddress,
-      deliveryMethod,
+      pickupSlot,
+      pickupStore: STORE_INFO.branch,
+      notes: customerNotes.trim(),
+      fulfillmentType: 'store_pickup',
       couponCode: appliedCoupon?.code || null,
       items: cartItems.map((i) => ({
         productId: i.productId,
@@ -135,13 +120,13 @@ export default function CheckoutForm() {
 
     setSubmitting(true);
     try {
-      if (paymentMethod === 'cod') {
+      if (paymentMethod === 'cash_at_store') {
         const result = await createCodOrderOnServer(orderPayload);
         clearCart();
         addToast({
           type: 'success',
-          title: 'Order Confirmed',
-          message: `COD Order ${result.orderId} created.`,
+          title: 'Store Pickup Order Placed',
+          message: `Order ${result.orderId} sent to AVRION store counter.`,
         });
         navigate(`/track-order/${result.orderId}`);
         return;
@@ -149,7 +134,7 @@ export default function CheckoutForm() {
 
       if (!isRazorpayConfigured) {
         setError(
-          'VITE_RAZORPAY_KEY_ID is not set in .env. Add your Razorpay Test Key ID to launch Razorpay Checkout.'
+          'VITE_RAZORPAY_KEY_ID is not set in .env. Add your Razorpay Test Key ID to pay online.'
         );
         setSubmitting(false);
         return;
@@ -167,7 +152,7 @@ export default function CheckoutForm() {
         amount: serverOrder.amountPaise,
         currency: serverOrder.currency || 'INR',
         name: 'AVRION SUPERMARKET',
-        description: `Order ${serverOrder.orderId}`,
+        description: `Store Pickup Order ${serverOrder.orderId}`,
         order_id: serverOrder.razorpayOrderId,
         prefill: {
           name: customerName.trim(),
@@ -180,7 +165,7 @@ export default function CheckoutForm() {
         modal: {
           ondismiss: () => {
             setSubmitting(false);
-            setError('Payment window closed before completion. Order remains unpaid.');
+            setError('Online payment was cancelled. Your order was not marked paid.');
           },
         },
         handler: async function (response) {
@@ -196,8 +181,8 @@ export default function CheckoutForm() {
               clearCart();
               addToast({
                 type: 'success',
-                title: 'Payment Verified',
-                message: `Order ${serverOrder.orderId} is confirmed!`,
+                title: 'Online Payment Verified',
+                message: `Order ${serverOrder.orderId} is confirmed for store pickup!`,
               });
               navigate(`/track-order/${serverOrder.orderId}`);
             } else {
@@ -218,7 +203,7 @@ export default function CheckoutForm() {
       });
       rzp.open();
     } catch (err) {
-      setError(err?.message || 'Failed to initiate order.');
+      setError(err?.message || 'Failed to place store pickup order.');
       setSubmitting(false);
     }
   }
@@ -232,7 +217,7 @@ export default function CheckoutForm() {
             <div>
               <p className="font-bold">Server Verification Required</p>
               <p className="text-amber-800 mt-0.5">
-                AVRION never fakes payment confirmations on the client. Configure Firebase Cloud Functions and Razorpay Test keys in <code>.env</code> to complete live test orders.
+                AVRION never fakes payment confirmations on the client. Configure Firebase Cloud Functions and Razorpay Test keys in <code>.env</code> to complete live orders.
               </p>
             </div>
           </div>
@@ -244,33 +229,36 @@ export default function CheckoutForm() {
           </div>
         )}
 
-        {userProfile?.addresses?.length > 0 && (
-          <div className="market-card p-5 space-y-3">
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-2">
-              <MapPin className="w-3.5 h-3.5" /> Saved Addresses
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {userProfile.addresses.map((addr, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => handleSelectSavedAddress(addr)}
-                  className="text-left p-3 rounded-xl bg-[#FAF8F2] border border-slate-200 hover:border-emerald-500 text-xs transition"
-                >
-                  <p className="font-bold text-slate-900">{addr.label || `Address ${idx + 1}`}</p>
-                  <p className="text-slate-600 line-clamp-1 mt-0.5">{addr.line}</p>
-                  <p className="text-slate-500">
-                    {addr.city} - {addr.pincode}
-                  </p>
-                </button>
-              ))}
-            </div>
+        {/* Store Pickup Instructions Banner */}
+        <div className="rounded-3xl bg-emerald-50 border border-emerald-200 p-6 space-y-3">
+          <div className="flex items-center gap-2.5 text-emerald-900">
+            <Store className="w-5 h-5 text-emerald-700" />
+            <h2 className="font-display font-bold text-base">
+              Store Pickup Instructions (No Home Delivery)
+            </h2>
           </div>
-        )}
+          <p className="text-xs text-emerald-950 font-semibold">{STORE_INFO.branch}</p>
+          <p className="text-xs text-slate-700">{STORE_INFO.address} • Hours: {STORE_INFO.hours}</p>
+          <ul className="space-y-1.5 text-xs text-emerald-900 pt-1">
+            <li className="flex items-center gap-2">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              Your order goes directly to our store packing counter once placed.
+            </li>
+            <li className="flex items-center gap-2">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              Wait for status <strong>&ldquo;Ready for Pickup&rdquo;</strong> on your Order Tracking page or notifications.
+            </li>
+            <li className="flex items-center gap-2">
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              Show your Order ID or Bill Number at the Express Pickup Desk to collect your order.
+            </li>
+          </ul>
+        </div>
 
+        {/* Customer Billing Details */}
         <div className="market-card p-6 space-y-4">
           <h2 className="font-display font-bold text-base text-slate-900">
-            1. Customer & Delivery Details
+            1. Customer Details for Billing
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -281,12 +269,12 @@ export default function CheckoutForm() {
                 required
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                placeholder="Recipient name"
+                placeholder="Customer full name"
                 className="market-input"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Phone Number</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Mobile Number</label>
               <input
                 type="tel"
                 required
@@ -299,128 +287,78 @@ export default function CheckoutForm() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">Delivery Address</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Preferred Store Pickup Slot
+            </label>
+            <div className="relative">
+              <Clock className="w-4 h-4 text-emerald-700 absolute left-3.5 top-3" />
+              <select
+                value={pickupSlot}
+                onChange={(e) => setPickupSlot(e.target.value)}
+                className="market-input pl-10"
+              >
+                {STORE_INFO.pickupSlots.map((slot) => (
+                  <option key={slot} value={slot}>
+                    {slot}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Packing Note (Optional)
+            </label>
             <input
               type="text"
-              required
-              value={address}
-              onChange={(e) => setAddress(e.target.value)}
-              placeholder="House / Flat, Building, Street"
+              value={customerNotes}
+              onChange={(e) => setCustomerNotes(e.target.value)}
+              placeholder="e.g., Separate cold dairy & ice cream bag"
               className="market-input"
             />
           </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">City</label>
-              <input
-                type="text"
-                required
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder="Bengaluru"
-                className="market-input"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">PIN Code</label>
-              <input
-                type="text"
-                required
-                value={pincode}
-                onChange={(e) => setPincode(e.target.value)}
-                placeholder="560038"
-                className="market-input"
-              />
-            </div>
-          </div>
         </div>
 
+        {/* Payment Method */}
         <div className="market-card p-6 space-y-4">
           <h2 className="font-display font-bold text-base text-slate-900">
-            2. Delivery Options
+            2. Choose Payment Method
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               type="button"
-              onClick={() => setDeliveryMethod('standard')}
+              onClick={() => setPaymentMethod('pay_online')}
               className={`p-4 rounded-2xl border text-left transition ${
-                deliveryMethod === 'standard'
-                  ? 'bg-emerald-50 border-emerald-500'
-                  : 'bg-[#FAF8F2] border-slate-200 hover:bg-emerald-50/40'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <Truck className="w-4 h-4 text-emerald-600" /> Standard Delivery
-                </span>
-                <span className="text-xs font-extrabold text-emerald-700">
-                  {summary.subtotal - summary.discount >= 999 ? 'FREE' : '₹79'}
-                </span>
-              </div>
-              <p className="text-xs text-slate-600 mt-1">Same-day / Next-morning slot</p>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setDeliveryMethod('express')}
-              className={`p-4 rounded-2xl border text-left transition ${
-                deliveryMethod === 'express'
-                  ? 'bg-amber-50 border-orange-500'
-                  : 'bg-[#FAF8F2] border-slate-200 hover:bg-amber-50/40'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <Truck className="w-4 h-4 text-orange-500" /> Express 90-Min
-                </span>
-                <span className="text-xs font-extrabold text-orange-600">
-                  {summary.subtotal - summary.discount >= 1999 ? '₹79' : '₹149'}
-                </span>
-              </div>
-              <p className="text-xs text-slate-600 mt-1">Priority fresh dispatch</p>
-            </button>
-          </div>
-        </div>
-
-        <div className="market-card p-6 space-y-4">
-          <h2 className="font-display font-bold text-base text-slate-900">
-            3. Payment Method
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => setPaymentMethod('razorpay')}
-              className={`p-4 rounded-2xl border text-left transition ${
-                paymentMethod === 'razorpay'
+                paymentMethod === 'pay_online'
                   ? 'bg-emerald-50 border-emerald-500'
                   : 'bg-[#FAF8F2] border-slate-200 hover:bg-emerald-50/40'
               }`}
             >
               <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                 <CreditCard className="w-4 h-4 text-emerald-600" />
-                Razorpay (Test Mode)
+                Pay Online
               </div>
               <p className="text-xs text-slate-600 mt-1">
-                UPI, Cards, Netbanking • Server verified
+                UPI, Cards, Netbanking via Razorpay (Server Verified)
               </p>
             </button>
 
             <button
               type="button"
-              onClick={() => setPaymentMethod('cod')}
+              onClick={() => setPaymentMethod('cash_at_store')}
               className={`p-4 rounded-2xl border text-left transition ${
-                paymentMethod === 'cod'
+                paymentMethod === 'cash_at_store'
                   ? 'bg-amber-50 border-orange-500'
                   : 'bg-[#FAF8F2] border-slate-200 hover:bg-amber-50/40'
               }`}
             >
               <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
                 <Wallet className="w-4 h-4 text-orange-500" />
-                Cash on Delivery
+                Cash at Store
               </div>
               <p className="text-xs text-slate-600 mt-1">
-                Pay by cash or UPI at your doorstep
+                Pay cash or UPI at the AVRION counter during pickup
               </p>
             </button>
           </div>
@@ -431,7 +369,7 @@ export default function CheckoutForm() {
       <div className="lg:col-span-5">
         <div className="market-card rounded-3xl p-6 space-y-5 sticky top-28">
           <h2 className="font-display font-bold text-base text-slate-900">
-            Order Summary ({summary.itemCount} items)
+            Pickup Bill Summary ({summary.itemCount} items)
           </h2>
 
           <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
@@ -502,9 +440,15 @@ export default function CheckoutForm() {
 
           <div className="space-y-2 pt-3 border-t border-slate-200 text-xs">
             <div className="flex justify-between text-slate-600">
-              <span>Subtotal</span>
+              <span>Items Subtotal</span>
               <span className="font-semibold text-slate-900">{formatCurrency(summary.subtotal)}</span>
             </div>
+            {summary.itemSavings > 0 && (
+              <div className="flex justify-between text-emerald-700 font-medium">
+                <span>MRP Savings</span>
+                <span>-{formatCurrency(summary.itemSavings)}</span>
+              </div>
+            )}
             {summary.discount > 0 && (
               <div className="flex justify-between text-emerald-700 font-medium">
                 <span>Coupon Discount</span>
@@ -512,13 +456,11 @@ export default function CheckoutForm() {
               </div>
             )}
             <div className="flex justify-between text-slate-600">
-              <span>Delivery Fee</span>
-              <span className="font-semibold text-slate-900">
-                {summary.deliveryFee === 0 ? 'FREE' : formatCurrency(summary.deliveryFee)}
-              </span>
+              <span>Store Pickup</span>
+              <span className="font-bold text-emerald-700">FREE (₹0)</span>
             </div>
             <div className="pt-2 border-t border-slate-200 flex justify-between text-base font-extrabold">
-              <span className="text-slate-900">Total Payable</span>
+              <span className="text-slate-900">Final Payable Amount</span>
               <span className="text-emerald-800">{formatCurrency(summary.total)}</span>
             </div>
           </div>
@@ -530,10 +472,11 @@ export default function CheckoutForm() {
           >
             <ShieldCheck className="w-4 h-4" />
             {submitting
-              ? 'Processing...'
-              : paymentMethod === 'razorpay'
-              ? `Pay ${formatCurrency(summary.total)} via Razorpay`
-              : `Confirm COD Order (${formatCurrency(summary.total)})`}
+              ? 'Placing Order...'
+              : paymentMethod === 'pay_online'
+              ? `Pay Online ${formatCurrency(summary.total)}`
+              : `Confirm Cash at Store (${formatCurrency(summary.total)})`}
+
           </button>
         </div>
       </div>
