@@ -128,7 +128,7 @@ export default function ProductCard({ product, compact = false }) {
                 type="button"
                 disabled={outOfStock}
                 onClick={() => addToCart(product, 1)}
-                className="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition disabled:opacity-40"
+                className="inline-flex items-center justify-center gap-1 px-1.5 sm:px-2 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition disabled:opacity-40 whitespace-nowrap"
               >
                 <ShoppingCart className="w-3 h-3 shrink-0" />
                 <span>Add</span>
@@ -137,10 +137,10 @@ export default function ProductCard({ product, compact = false }) {
                 type="button"
                 disabled={outOfStock}
                 onClick={handleBuyNow}
-                className="inline-flex items-center justify-center gap-1 px-2 py-1.5 rounded bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold transition disabled:opacity-40"
+                className="inline-flex items-center justify-center gap-1 px-1.5 sm:px-2 py-1.5 rounded bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold transition disabled:opacity-40 whitespace-nowrap"
               >
                 <Zap className="w-3 h-3 shrink-0" />
-                <span>Buy Now</span>
+                <span>Buy</span>
               </button>
             </div>
           </div>

@@ -10,6 +10,7 @@ import {
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
+import MobileBottomNav from './components/MobileBottomNav';
 import ToastContainer from './components/ToastContainer';
 import ProtectedRoute from './components/ProtectedRoute';
 
@@ -120,7 +121,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
-      <div className="min-h-screen flex flex-col">
+      <div className="min-h-screen flex flex-col pb-14 md:pb-0">
         <Navbar />
         <main className="flex-1">
           <Suspense fallback={<PageLoader />}>
@@ -156,6 +157,7 @@ export default function App() {
           </Suspense>
         </main>
         <Footer />
+        <MobileBottomNav />
         <CartDrawer />
         <ToastContainer />
       </div>

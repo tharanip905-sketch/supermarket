@@ -164,16 +164,16 @@ export default function ProductDetailPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Flipkart-Style Sticky Left Gallery + Action Buttons */}
             <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-3">
-              <div className="grid grid-cols-12 gap-2.5">
-                {/* Vertical Thumbnail Rail */}
-                <div className="col-span-2 flex flex-col gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                {/* Thumbnail Rail (horizontal on mobile, vertical on sm+) */}
+                <div className="order-2 sm:order-1 sm:col-span-2 flex sm:flex-col gap-2 overflow-x-auto no-scrollbar">
                   {gallery.map((imgUrl, idx) => (
                     <button
                       key={idx}
                       type="button"
                       onMouseEnter={() => setSelectedImageIdx(idx)}
                       onClick={() => setSelectedImageIdx(idx)}
-                      className={`aspect-square rounded border-2 bg-white overflow-hidden transition ${
+                      className={`w-16 h-16 sm:w-full sm:h-auto aspect-square shrink-0 rounded border-2 bg-white overflow-hidden transition ${
                         selectedImageIdx === idx
                           ? 'border-emerald-600'
                           : 'border-slate-200 opacity-75 hover:opacity-100'
@@ -189,7 +189,7 @@ export default function ProductDetailPage() {
                 </div>
 
                 {/* Main Image Box */}
-                <div className="col-span-10 relative aspect-square rounded-md border border-slate-200 bg-white overflow-hidden">
+                <div className="order-1 sm:order-2 sm:col-span-10 relative aspect-square rounded-md border border-slate-200 bg-white overflow-hidden">
                   <img
                     src={gallery[selectedImageIdx]}
                     alt={product.name}
@@ -473,6 +473,26 @@ export default function ProductDetailPage() {
             <ProductGrid products={relatedProducts} />
           </section>
         )}
+      </div>
+
+      {/* Sticky Mobile Action Bar (above MobileBottomNav) */}
+      <div className="no-print md:hidden fixed bottom-14 left-0 right-0 z-30 bg-white border-t border-slate-200 px-3 py-2 grid grid-cols-2 gap-2 shadow-[0_-4px_12px_rgba(15,23,42,0.08)]">
+        <button
+          type="button"
+          disabled={outOfStock}
+          onClick={() => addToCart(product, qty)}
+          className="btn-accent py-2.5 text-xs uppercase tracking-wide font-extrabold"
+        >
+          <ShoppingCart className="w-4 h-4" /> Add to Cart
+        </button>
+        <button
+          type="button"
+          disabled={outOfStock}
+          onClick={handleBuyNow}
+          className="btn-primary py-2.5 text-xs uppercase tracking-wide font-extrabold"
+        >
+          <Zap className="w-4 h-4" /> Buy Now
+        </button>
       </div>
     </div>
   );

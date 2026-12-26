@@ -34,10 +34,10 @@ export default function CategoryNavStrip() {
               >
                 <Link
                   to={`/category/${cat.id}`}
-                  className="group flex flex-col items-center gap-1.5 px-2.5 py-1 rounded-md min-w-[78px] text-center transition"
+                  className="group flex flex-col items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-md min-w-[68px] sm:min-w-[78px] text-center transition"
                 >
                   <div
-                    className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden border bg-[#FAF8F2] transition ${
+                    className={`w-11 h-11 sm:w-14 sm:h-14 rounded-xl overflow-hidden border bg-[#FAF8F2] transition ${
                       isHovered
                         ? 'border-emerald-600 shadow-sm scale-105'
                         : 'border-slate-200/80 group-hover:border-emerald-400'
@@ -80,10 +80,10 @@ export default function CategoryNavStrip() {
             >
               <Link
                 to="/shop"
-                className="group flex flex-col items-center gap-1.5 px-2.5 py-1 rounded-md min-w-[82px] text-center"
+                className="group flex flex-col items-center gap-1 px-1.5 sm:px-2.5 py-1 rounded-md min-w-[68px] sm:min-w-[82px] text-center"
               >
                 <div
-                  className={`w-12 h-12 sm:w-14 sm:h-14 rounded-xl border flex items-center justify-center transition ${
+                  className={`w-11 h-11 sm:w-14 sm:h-14 rounded-xl border flex items-center justify-center transition ${
                     moreOpen
                       ? 'bg-emerald-600 border-emerald-600 text-white'
                       : 'bg-emerald-50 border-emerald-200 text-emerald-700 group-hover:bg-emerald-100'

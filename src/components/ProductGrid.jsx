@@ -9,7 +9,7 @@ export default function ProductGrid({
 }) {
   if (loading) {
     return (
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
         {Array.from({ length: 8 }).map((_, idx) => (
           <div
             key={idx}
@@ -42,7 +42,7 @@ export default function ProductGrid({
   }
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-3">
       {products.map((product) => (
         <ProductCard key={product.id} product={product} />
       ))}

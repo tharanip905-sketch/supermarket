@@ -7,12 +7,12 @@ export default function CheckoutPage() {
   const cartItems = useStore((s) => s.cartItems);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-10 space-y-8">
-      <div className="bg-gradient-to-r from-emerald-50 via-white to-amber-50 border border-emerald-900/10 shadow-card rounded-3xl p-6 sm:p-8">
+    <div className="max-w-[1440px] mx-auto px-2.5 sm:px-4 py-4 sm:py-8 space-y-4 sm:space-y-6">
+      <div className="bg-white border border-slate-200/80 shadow-sm rounded-md p-4 sm:p-6">
         <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-          Secure Checkout
+          Express Store Pickup Checkout
         </p>
-        <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-emerald-950 mt-1">
+        <h1 className="font-display font-extrabold text-xl sm:text-2xl text-emerald-950 mt-0.5">
           Complete Your Order
         </h1>
       </div>

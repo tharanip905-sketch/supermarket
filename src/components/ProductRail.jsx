@@ -59,12 +59,12 @@ export default function ProductRail({
         <div className={`${sideBanner ? 'lg:col-span-9 xl:col-span-10' : 'lg:col-span-12'} relative group`}>
           <div
             ref={railRef}
-            className="flex gap-3 overflow-x-auto no-scrollbar scroll-smooth pb-1"
+            className="flex gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar scroll-smooth pb-1"
           >
             {products.map((product) => (
               <div
                 key={product.id}
-                className="w-[175px] sm:w-[205px] lg:w-[218px] shrink-0"
+                className="w-[162px] sm:w-[205px] lg:w-[218px] shrink-0"
               >
                 <ProductCard product={product} compact />
               </div>

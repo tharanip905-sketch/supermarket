@@ -52,7 +52,7 @@ export default function HeroSection() {
 
   return (
     <section className="relative overflow-hidden bg-white rounded-md border border-slate-200/80 shadow-sm">
-      <div className="relative h-[220px] sm:h-[260px] lg:h-[300px] w-full">
+      <div className="relative h-[195px] sm:h-[260px] lg:h-[300px] w-full">
         <img
           src={slide.image}
           alt={slide.title}
@@ -61,27 +61,27 @@ export default function HeroSection() {
         <div
           className={`absolute inset-0 bg-gradient-to-r ${slide.overlayClass} flex items-center`}
         >
-          <div className="px-10 sm:px-14 lg:px-16 max-w-2xl space-y-2.5 sm:space-y-3 text-white">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-amber-400 text-emerald-950 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider">
+          <div className="px-4 sm:px-14 lg:px-16 max-w-2xl space-y-2 sm:space-y-3 text-white">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-amber-400 text-emerald-950 text-[9px] sm:text-[11px] font-extrabold uppercase tracking-wider">
               <Tag className="w-3 h-3" /> {slide.badge}
             </span>
 
-            <h1 className="font-display font-extrabold text-xl sm:text-3xl lg:text-4xl leading-tight">
+            <h1 className="font-display font-extrabold text-lg sm:text-3xl lg:text-4xl leading-tight">
               {slide.title}
             </h1>
 
-            <p className="text-xs sm:text-sm text-emerald-50/90 max-w-lg line-clamp-2">
+            <p className="hidden sm:block text-xs sm:text-sm text-emerald-50/90 max-w-lg line-clamp-2">
               {slide.subtitle}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-0.5">
               <Link
                 to={slide.ctaLink}
-                className="inline-flex items-center gap-1.5 rounded-md bg-orange-500 hover:bg-orange-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow transition"
+                className="inline-flex items-center gap-1.5 rounded-md bg-orange-500 hover:bg-orange-600 px-3.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-bold text-white shadow transition"
               >
-                {slide.ctaText} <ArrowRight className="w-4 h-4" />
+                {slide.ctaText} <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               </Link>
-              <span className="text-xs font-bold text-amber-300">{slide.priceCallout}</span>
+              <span className="text-[11px] sm:text-xs font-bold text-amber-300">{slide.priceCallout}</span>
             </div>
           </div>
         </div>
@@ -91,7 +91,7 @@ export default function HeroSection() {
           type="button"
           onClick={() => setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
           aria-label="Previous banner"
-          className="absolute left-0 top-1/2 -translate-y-1/2 h-20 w-8 sm:w-10 rounded-r-md bg-white/95 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition"
+          className="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 h-20 w-9 lg:w-10 rounded-r-md bg-white/95 hover:bg-white text-slate-800 shadow-md items-center justify-center transition"
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
@@ -99,7 +99,7 @@ export default function HeroSection() {
           type="button"
           onClick={() => setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length)}
           aria-label="Next banner"
-          className="absolute right-0 top-1/2 -translate-y-1/2 h-20 w-8 sm:w-10 rounded-l-md bg-white/95 hover:bg-white text-slate-800 shadow-md flex items-center justify-center transition"
+          className="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 h-20 w-9 lg:w-10 rounded-l-md bg-white/95 hover:bg-white text-slate-800 shadow-md items-center justify-center transition"
         >
           <ChevronRight className="w-5 h-5" />
         </button>

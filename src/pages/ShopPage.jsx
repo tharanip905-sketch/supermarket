@@ -1,6 +1,6 @@
 import { useMemo, useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search } from 'lucide-react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 import FilterSidebar from '../components/FilterSidebar';
 import ProductGrid from '../components/ProductGrid';
 import { useStore } from '../store/useStore';
@@ -27,6 +27,7 @@ export default function ShopPage() {
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sortBy, setSortBy] = useState(initialSort);
   const [visibleCount, setVisibleCount] = useState(12);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   const products = useStore((s) => s.products);
   const categories = useStore((s) => s.categories);
@@ -132,7 +133,7 @@ export default function ShopPage() {
     <div className="bg-[#F1F4F2] min-h-screen py-3">
       <div className="max-w-[1440px] mx-auto px-2.5 sm:px-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-          <div className="lg:col-span-3">
+          <div className="hidden lg:block lg:col-span-3">
             <FilterSidebar
               categories={categories}
               selectedCategory={selectedCategory}
@@ -153,7 +154,20 @@ export default function ShopPage() {
             />
           </div>
 
-          <div className="lg:col-span-9 bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.05)] rounded-md p-4 sm:p-5 space-y-4">
+          <div className="lg:col-span-9 bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.05)] rounded-md p-3.5 sm:p-5 space-y-4">
+            {/* Mobile Filters Trigger Bar */}
+            <div className="lg:hidden flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" /> Filters
+              </button>
+              <span className="text-xs text-slate-500">
+                <strong className="text-slate-900">{filteredProducts.length}</strong> items
+              </span>
+            </div>
             {/* Breadcrumb + Search Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -236,6 +250,56 @@ export default function ShopPage() {
           </div>
         </div>
       </div>
+
+      {/* Mobile Filters Slide-over Drawer */}
+      {mobileFiltersOpen && (
+        <div className="lg:hidden fixed inset-0 z-[75] flex">
+          <div
+            onClick={() => setMobileFiltersOpen(false)}
+            className="flex-1 bg-slate-900/50"
+          />
+          <div className="w-[86%] max-w-sm bg-white h-full overflow-y-auto p-4 space-y-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <span className="font-display font-bold text-sm text-slate-900">
+                Filter Marketplace
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen(false)}
+                aria-label="Close filters"
+                className="p-1.5 rounded-md border border-slate-200 text-slate-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <FilterSidebar
+              categories={categories}
+              selectedCategory={selectedCategory}
+              onSelectCategory={handleSelectCategory}
+              subcategories={subcategories}
+              selectedSubcategory={selectedSubcategory}
+              onSelectSubcategory={setSelectedSubcategory}
+              brands={availableBrands}
+              selectedBrand={selectedBrand}
+              onSelectBrand={setSelectedBrand}
+              maxPrice={maxPrice}
+              onPriceChange={setMaxPrice}
+              minRating={minRating}
+              onRatingChange={setMinRating}
+              inStockOnly={inStockOnly}
+              onInStockChange={setInStockOnly}
+              onReset={resetAll}
+            />
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen(false)}
+              className="btn-primary w-full py-2.5 text-xs sticky bottom-2"
+            >
+              Show {filteredProducts.length} Products
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

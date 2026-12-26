@@ -633,7 +633,7 @@ export default function AdminDashboardPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 lg:grid-cols-12 gap-7">
+    <div className="max-w-[1440px] mx-auto px-2.5 sm:px-4 py-4 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
       <div className="lg:col-span-3">
         <AdminSidebar activeTab={activeTab} onChangeTab={setActiveTab} />
       </div>
