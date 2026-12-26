@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#064E3B"/>
+    </linearGradient>
+    <linearGradient id="leafGrad" x1="28" y1="8" x2="48" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bgGrad)"/>
+  <!-- Fresh Leaf emerging from basket -->
+  <path d="M35 12 C45 12, 50 19, 48 27 C40 28, 33 23, 35 12 Z" fill="url(#leafGrad)"/>
+  <path d="M35 27 C37 22, 41 18, 45 15" stroke="#FAF8F2" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Basket handles -->
+  <path d="M22 28 L28 16" stroke="#FAF8F2" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M42 28 L39 22" stroke="#FAF8F2" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Shopping Basket body -->
+  <path d="M14 28 H50 L45.5 47 C45 49.5 42.8 51 40.3 51 H23.7 C21.2 51 19 49.5 18.5 47 L14 28 Z" fill="#FAF8F2"/>
+  <rect x="12" y="25.5" width="40" height="5" rx="2.5" fill="#FFFFFF"/>
+  <!-- Basket weave lines -->
+  <path d="M24 34 V45 M32 34 V45 M40 34 V45" stroke="#059669" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
