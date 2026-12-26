@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   Star,
   MailCheck,
-  Info,
 } from 'lucide-react';
 import HeroSection from '../components/HeroSection';
 import CategoryCard from '../components/CategoryCard';
@@ -24,7 +23,6 @@ export default function HomePage() {
   const products = useStore((s) => s.products);
   const categories = useStore((s) => s.categories);
   const banners = useStore((s) => s.banners);
-  const usingDemoCatalog = useStore((s) => s.usingDemoCatalog);
   const addToast = useStore((s) => s.addToast);
 
   const bestSellers = products.filter((p) => p.isBestSeller).slice(0, 10);
@@ -156,21 +154,6 @@ export default function HomePage() {
       <div className="max-w-[1440px] mx-auto px-2.5 sm:px-4 pt-3 space-y-3.5">
         {/* 1. HERO BANNER CAROUSEL */}
         <HeroSection />
-
-        {usingDemoCatalog && (
-          <div className="bg-white border border-amber-200 rounded-md px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-950 shadow-sm">
-            <p className="flex items-center gap-2">
-              <Info className="w-4 h-4 text-orange-500 shrink-0" />
-              <span>
-                <strong>AVRION Marketplace Catalog:</strong> {products.length} products across{' '}
-                {categories.length} departments with realistic Indian retail pricing.
-              </span>
-            </p>
-            <Link to="/shop" className="text-emerald-700 hover:underline font-bold">
-              Browse Full Catalog →
-            </Link>
-          </div>
-        )}
 
         {/* 2. TODAY'S DEALS (WITH RIGHT PROMO TILE) */}
         <ProductRail
