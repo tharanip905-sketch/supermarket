@@ -13,6 +13,7 @@ export const ALL_CATEGORIES = [
       { id: 'spices-masala', name: 'Sugar, Salt, Spices & Masala', image: '/images/grocery/turmeric-spices.jpg' },
       { id: 'oil-ghee', name: 'Cooking Oil & Ghee', image: '/images/grocery/desi-ghee.jpg' },
       { id: 'pickles-mixes', name: 'Pickles, Ready-to-Cook & Instant Mixes', image: '/images/grocery/chickpeas-rajma.jpg' },
+      { id: 'puja-needs', name: 'Puja Needs & Essentials', image: '/images/grocery/puja-essentials.jpg' },
     ],
   },
   {
@@ -177,6 +178,7 @@ export const ALL_CATEGORIES = [
     image: '/images/categories/home-kitchen.jpg',
     subcategories: [
       { id: 'cookware-appliances', name: 'Cookware, Pans, Pots, Pressure Cookers & Appliances', image: '/images/home-kitchen/stainless-kadai.jpg' },
+      { id: 'kitchen-tools', name: 'Kitchen Tools, Choppers & Blenders', image: '/images/home-kitchen/kitchen-chopper-blender.jpg' },
       { id: 'dining-cutlery', name: 'Plates, Bowls, Glasses, Cups, Spoons & Kitchen Knives', image: '/images/home-kitchen/ceramic-dinnerware.jpg' },
       { id: 'storage-lunch', name: 'Storage Containers, Water Bottles, Lunch Boxes & Organizers', image: '/images/home-kitchen/glass-jars.jpg' },
       { id: 'furnishing-decor', name: 'Bedsheets, Pillows, Blankets, Towels, Curtains & Decor', image: '/images/home-kitchen/cotton-bedsheet.jpg' },

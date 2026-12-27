@@ -25,6 +25,7 @@ export const PRODUCT_IMAGE_MAP = {
   'nx-oil-02': '/images/grocery/desi-ghee.jpg',
   'nx-oil-03': '/images/grocery/olive-oil.jpg',
   'av-groc-10': '/images/grocery/turmeric-spices.jpg',
+  'av-groc-11': '/images/grocery/puja-essentials.jpg',
 
   // Dairy & Eggs
   'nx-dairy-01': '/images/dairy/farm-milk.jpg',
@@ -53,6 +54,7 @@ export const PRODUCT_IMAGE_MAP = {
   'nx-bev-01': '/images/beverages/orange-berry-juice.jpg',
   'nx-bev-02': '/images/beverages/arabica-coffee-tea.jpg',
   'nx-bev-03': '/images/beverages/mineral-water.jpg',
+  'av-bev-04': '/images/beverages/cold-drinks-ice-mixer.jpg',
 
   // Beauty & Cosmetics
   'av-bty-01': '/images/beauty/face-wash.jpg',
@@ -81,6 +83,7 @@ export const PRODUCT_IMAGE_MAP = {
   'av-elec-02': '/images/electronics/smart-watch.jpg',
   'av-elec-03': '/images/electronics/power-bank-cable.jpg',
   'av-elec-04': '/images/electronics/bluetooth-speaker.jpg',
+  'av-elec-05': '/images/electronics/phone-charger-earphones.jpg',
 
   // Fashion & Clothing
   'av-fash-01': '/images/fashion/cotton-tshirt.jpg',
@@ -92,6 +95,7 @@ export const PRODUCT_IMAGE_MAP = {
   'nx-home-02': '/images/home-kitchen/glass-jars.jpg',
   'nx-home-03': '/images/home-kitchen/ceramic-dinnerware.jpg',
   'av-home-04': '/images/home-kitchen/cotton-bedsheet.jpg',
+  'av-home-05': '/images/home-kitchen/kitchen-chopper-blender.jpg',
 
   // Baby Care
   'av-baby-01': '/images/baby-care/baby-diapers.jpg',

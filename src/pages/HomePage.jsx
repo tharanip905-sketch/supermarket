@@ -56,6 +56,62 @@ export default function HomePage() {
     .filter((p) => p.categoryId === 'home-kitchen')
     .slice(0, 10);
 
+  const quickLifestylePicks = [
+    'av-groc-11',
+    'av-home-05',
+    'av-elec-05',
+    'av-bev-04',
+    'av-elec-01',
+    'av-elec-02',
+    'nx-home-01',
+    'nx-bev-01',
+  ]
+    .map((id) => products.find((p) => p.id === id))
+    .filter(Boolean);
+
+  const quickAisles = [
+    {
+      label: 'Puja Needs',
+      image: '/images/grocery/puja-essentials.jpg',
+      link: '/category/grocery-food-essentials?sub=puja-needs',
+    },
+    {
+      label: 'Kitchen Tools',
+      image: '/images/home-kitchen/kitchen-chopper-blender.jpg',
+      link: '/category/home-kitchen?sub=kitchen-tools',
+    },
+    {
+      label: 'Phone Accessories',
+      image: '/images/electronics/phone-charger-earphones.jpg',
+      link: '/category/electronics-accessories?sub=mobile-power',
+    },
+    {
+      label: 'Cold Drinks & Ice',
+      image: '/images/beverages/cold-drinks-ice-mixer.jpg',
+      link: '/category/snacks-beverages?sub=juices-soft-drinks',
+    },
+    {
+      label: 'Fruits & Veggies',
+      image: '/images/offer-fresh-produce.jpg',
+      link: '/category/fruits',
+    },
+    {
+      label: 'Milk, Curd & Eggs',
+      image: '/images/dairy/farm-milk.jpg',
+      link: '/category/dairy-eggs',
+    },
+    {
+      label: 'Ice Creams',
+      image: '/images/ice-creams/chocolate-tub.jpg',
+      link: '/category/ice-creams-frozen',
+    },
+    {
+      label: 'Emergency Care',
+      image: '/images/health/first-aid-kit.jpg',
+      link: '/category/health-wellness',
+    },
+  ];
+
   function getCategoryCount(catId) {
     return products.filter((p) => p.categoryId === catId).length;
   }
@@ -158,6 +214,48 @@ export default function HomePage() {
       <div className="max-w-[1440px] mx-auto px-2.5 sm:px-4 pt-3 space-y-3.5">
         {/* 1. HERO BANNER CAROUSEL */}
         <HeroSection />
+
+        {/* QUICK SUPERMARKET AISLES (BLINKIT-STYLE SHORTCUTS) */}
+        <section className="bg-white border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.05)] rounded-md p-3 sm:p-4">
+          <div className="flex items-center justify-between gap-2 mb-2.5">
+            <h2 className="font-display font-bold text-sm sm:text-base text-slate-900">
+              Quick Everyday Aisles • Ready for Store Pickup
+            </h2>
+            <Link to="/shop" className="text-[11px] font-bold text-emerald-700 hover:underline">
+              All {categories.length} Aisles →
+            </Link>
+          </div>
+          <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 sm:gap-3">
+            {quickAisles.map((aisle) => (
+              <Link
+                key={aisle.label}
+                to={aisle.link}
+                className="group flex flex-col items-center text-center gap-1.5 p-1.5 rounded-md border border-transparent hover:border-emerald-200 hover:bg-emerald-50/50 transition"
+              >
+                <div className="w-full aspect-square rounded-lg overflow-hidden bg-[#FAF8F2] border border-slate-200/70">
+                  <img
+                    src={aisle.image}
+                    alt={aisle.label}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition"
+                  />
+                </div>
+                <span className="text-[10px] sm:text-xs font-semibold text-slate-800 group-hover:text-emerald-800 leading-tight line-clamp-2">
+                  {aisle.label}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* QUICK-PICK: PUJA, KITCHEN TOOLS, PHONE ACCESSORIES & COLD DRINKS */}
+        <ProductRail
+          title="Puja, Kitchen Tools, Phone Tech & Chilled Drinks"
+          subtitle="Instant everyday supermarket picks ready at our express pickup desk"
+          accentBadge="NEW QUICK PICKS"
+          viewAllLink="/shop?sort=newest"
+          products={quickLifestylePicks}
+        />
 
         {/* 2. TODAY'S DEALS (WITH RIGHT PROMO TILE) */}
         <ProductRail
