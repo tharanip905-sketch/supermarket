@@ -21,10 +21,10 @@ export default function InvoiceModal({ order, open, onClose }) {
       : 'Pay Online (Razorpay)';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 my-6">
+    <div className="fixed inset-0 z-[90] flex items-start sm:items-center justify-center bg-slate-900/60 p-2 sm:p-4 overflow-y-auto">
+      <div className="bg-white rounded-xl sm:rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 my-2 sm:my-6">
         {/* Modal Actions (hidden on print) */}
-        <div className="no-print flex items-center justify-between px-6 py-4 bg-[#FAF8F2] border-b border-slate-200">
+        <div className="no-print flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 bg-[#FAF8F2] border-b border-slate-200 sticky top-0 z-10">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
               Supermarket Tax Invoice &amp; Store Bill
@@ -51,7 +51,7 @@ export default function InvoiceModal({ order, open, onClose }) {
         </div>
 
         {/* Printable Invoice Area */}
-        <div id="avrion-printable-invoice" className="p-6 sm:p-8 space-y-6 text-slate-800 bg-white">
+        <div id="avrion-printable-invoice" className="p-4 sm:p-8 space-y-5 sm:space-y-6 text-slate-800 bg-white">
           {/* Store Header */}
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-5">
             <div className="space-y-1">

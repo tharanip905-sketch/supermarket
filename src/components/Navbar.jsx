@@ -108,7 +108,7 @@ export default function Navbar() {
           <Link
             to="/wishlist"
             aria-label="Wishlist"
-            className="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-md hover:bg-orange-50 text-slate-700 hover:text-orange-600 text-xs font-semibold transition"
+            className="hidden sm:inline-flex relative items-center gap-1.5 px-3 py-2 rounded-md hover:bg-orange-50 text-slate-700 hover:text-orange-600 text-xs font-semibold transition"
           >
             <Heart className="w-4 h-4" />
             <span className="hidden xl:inline">Wishlist</span>
@@ -123,7 +123,7 @@ export default function Navbar() {
             type="button"
             onClick={() => setCartOpen(true)}
             aria-label="Open Shopping Cart"
-            className="relative inline-flex items-center gap-2 px-3 py-2 rounded-md hover:bg-emerald-50 text-slate-800 font-semibold text-xs transition"
+            className="relative inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-2 rounded-md hover:bg-emerald-50 text-slate-800 font-semibold text-xs transition"
           >
             <ShoppingCart className="w-4 h-4 text-emerald-700" />
             <span className="hidden sm:inline">Cart</span>

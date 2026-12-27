@@ -183,14 +183,14 @@ export default function CustomerDashboardPage() {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-10 space-y-8">
+    <div className="max-w-[1440px] mx-auto px-2.5 sm:px-4 py-4 sm:py-8 space-y-5 sm:space-y-7">
       {/* Header */}
-      <div className="bg-gradient-to-r from-emerald-50 via-white to-amber-50 border border-emerald-900/10 shadow-card rounded-3xl p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white border border-slate-200/80 shadow-sm rounded-md p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
             Customer Account
           </p>
-          <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-emerald-950">
+          <h1 className="font-display font-extrabold text-xl sm:text-3xl text-emerald-950">
             Hello, {userProfile?.displayName || user?.displayName || 'Member'}
           </h1>
           <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
@@ -217,7 +217,7 @@ export default function CustomerDashboardPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-2">
+      <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
         {tabs.map((t) => {
           const Icon = t.icon;
           return (

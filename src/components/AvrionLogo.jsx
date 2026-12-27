@@ -39,18 +39,18 @@ export function AvrionMark({ className = 'w-10 h-10' }) {
 
 export default function AvrionLogo({ dark = false, to = '/' }) {
   return (
-    <Link to={to} className="inline-flex items-center gap-2.5 shrink-0 group">
-      <AvrionMark className="w-10 h-10 shadow-sm group-hover:scale-105 transition-transform" />
+    <Link to={to} className="inline-flex items-center gap-2 sm:gap-2.5 shrink-0 group">
+      <AvrionMark className="w-8 h-8 sm:w-10 sm:h-10 shadow-sm group-hover:scale-105 transition-transform" />
       <div className="leading-tight">
         <span
-          className={`font-display font-extrabold tracking-tight text-lg block ${
+          className={`font-display font-extrabold tracking-tight text-base sm:text-lg block ${
             dark ? 'text-white' : 'text-emerald-950'
           }`}
         >
           AVRION
         </span>
         <span
-          className={`text-[9.5px] font-bold tracking-[0.14em] uppercase block -mt-0.5 ${
+          className={`text-[8.5px] sm:text-[9.5px] font-bold tracking-[0.12em] sm:tracking-[0.14em] uppercase block -mt-0.5 ${
             dark ? 'text-amber-300' : 'text-orange-600'
           }`}
         >

@@ -61,10 +61,10 @@ export default function CartDrawer() {
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 280 }}
             aria-label="Shopping Cart Drawer"
-            className="fixed top-0 right-0 bottom-0 z-[80] w-full max-w-md bg-white border-l border-slate-200 flex flex-col shadow-2xl"
+            className="fixed top-0 right-0 bottom-0 z-[80] w-full max-w-md h-[100dvh] bg-white border-l border-slate-200 flex flex-col shadow-2xl"
           >
             {/* Header */}
-            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-[#FAF8F2]">
+            <div className="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-200 flex items-center justify-between bg-[#FAF8F2]">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-emerald-100 text-emerald-700">
                   <ShoppingCart className="w-4 h-4" />
@@ -99,7 +99,7 @@ export default function CartDrawer() {
             )}
 
             {/* Items */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-3.5 bg-[#FAF8F2]/50">
+            <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-3 bg-[#FAF8F2]/50">
               {cartItems.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-12 space-y-4">
                   <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
@@ -197,7 +197,7 @@ export default function CartDrawer() {
 
             {/* Footer Summary */}
             {cartItems.length > 0 && (
-              <div className="p-5 border-t border-slate-200 bg-white space-y-4">
+              <div className="p-4 sm:p-5 border-t border-slate-200 bg-white space-y-3 sm:space-y-4">
                 {appliedCoupon ? (
                   <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
                     <span className="flex items-center gap-2 text-emerald-800 font-semibold">

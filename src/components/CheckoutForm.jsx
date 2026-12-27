@@ -209,8 +209,8 @@ export default function CheckoutForm() {
   }
 
   return (
-    <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-      <div className="lg:col-span-7 space-y-6">
+    <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-7 pb-16 lg:pb-0">
+      <div className="lg:col-span-7 space-y-4 sm:space-y-6">
         {!isFirebaseConfigured && (
           <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900 flex items-start gap-3">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-orange-500" />
@@ -230,7 +230,7 @@ export default function CheckoutForm() {
         )}
 
         {/* Store Pickup Instructions Banner */}
-        <div className="rounded-3xl bg-emerald-50 border border-emerald-200 p-6 space-y-3">
+        <div className="rounded-md bg-emerald-50 border border-emerald-200 p-4 sm:p-6 space-y-2.5 sm:space-y-3">
           <div className="flex items-center gap-2.5 text-emerald-900">
             <Store className="w-5 h-5 text-emerald-700" />
             <h2 className="font-display font-bold text-base">
@@ -256,7 +256,7 @@ export default function CheckoutForm() {
         </div>
 
         {/* Customer Billing Details */}
-        <div className="market-card p-6 space-y-4">
+        <div className="market-card p-4 sm:p-6 space-y-4">
           <h2 className="font-display font-bold text-base text-slate-900">
             1. Customer Details for Billing
           </h2>
@@ -321,7 +321,7 @@ export default function CheckoutForm() {
         </div>
 
         {/* Payment Method */}
-        <div className="market-card p-6 space-y-4">
+        <div className="market-card p-4 sm:p-6 space-y-4">
           <h2 className="font-display font-bold text-base text-slate-900">
             2. Choose Payment Method
           </h2>
@@ -367,7 +367,7 @@ export default function CheckoutForm() {
 
       {/* Right Summary */}
       <div className="lg:col-span-5">
-        <div className="market-card rounded-3xl p-6 space-y-5 sticky top-28">
+        <div className="market-card p-4 sm:p-6 space-y-4 sm:space-y-5 lg:sticky lg:top-28">
           <h2 className="font-display font-bold text-base text-slate-900">
             Pickup Bill Summary ({summary.itemCount} items)
           </h2>
@@ -479,6 +479,28 @@ export default function CheckoutForm() {
 
           </button>
         </div>
+      </div>
+
+      {/* Mobile Sticky Checkout Footer */}
+      <div className="no-print lg:hidden fixed bottom-14 left-0 right-0 z-30 bg-white border-t border-slate-200 px-3 py-2 flex items-center justify-between gap-3 shadow-[0_-4px_12px_rgba(15,23,42,0.08)]">
+        <div>
+          <p className="text-[10px] font-semibold text-slate-500 uppercase">Payable</p>
+          <p className="font-display font-extrabold text-base text-emerald-900">
+            {formatCurrency(summary.total)}
+          </p>
+        </div>
+        <button
+          type="submit"
+          disabled={submitting || !cartItems.length}
+          className="btn-primary flex-1 py-2.5 text-xs font-extrabold"
+        >
+          <ShieldCheck className="w-4 h-4" />
+          {submitting
+            ? 'Placing...'
+            : paymentMethod === 'pay_online'
+            ? 'Pay Online Now'
+            : 'Confirm Store Pickup'}
+        </button>
       </div>
     </form>
   );

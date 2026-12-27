@@ -179,12 +179,12 @@ export default function HomePage() {
         />
 
         {/* 3. THREE-COLUMN PROMO BANNER STRIP */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-3.5">
           {promoGrid.map((card) => (
             <Link
               key={card.title}
               to={card.link}
-              className={`relative rounded-md overflow-hidden bg-gradient-to-r ${card.bg} text-white h-40 sm:h-44 flex items-center shadow-sm group`}
+              className={`relative rounded-md overflow-hidden bg-gradient-to-r ${card.bg} text-white h-36 sm:h-44 flex items-center shadow-sm group`}
             >
               <img
                 src={card.image}
@@ -373,7 +373,7 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
             {categories.map((cat) => (
               <CategoryCard
                 key={cat.id}
