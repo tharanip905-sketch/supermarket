@@ -43,7 +43,7 @@ export default function FilterSidebar({
           <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
             Category
           </p>
-          <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
+          <div className="space-y-1 lg:max-h-56 lg:overflow-y-auto pr-1">
             <button
               type="button"
               onClick={() => onSelectCategory('all')}
@@ -79,7 +79,7 @@ export default function FilterSidebar({
           <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">
             Subcategory
           </p>
-          <div className="space-y-1 max-h-48 overflow-y-auto pr-1">
+          <div className="space-y-1 lg:max-h-48 lg:overflow-y-auto pr-1">
             <button
               type="button"
               onClick={() => onSelectSubcategory('all')}

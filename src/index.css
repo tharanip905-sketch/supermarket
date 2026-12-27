@@ -7,11 +7,15 @@
     background-color: #F1F4F2;
     color: #1E293B;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     background-color: #F1F4F2;
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
   }
 }
 

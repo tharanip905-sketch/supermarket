@@ -1,20 +1,17 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Home, LayoutGrid, Package, Heart, ShoppingCart } from 'lucide-react';
+import { Home, LayoutGrid, Package, Heart, User } from 'lucide-react';
 import { useStore } from '../store/useStore';
 
 export default function MobileBottomNav() {
   const { pathname } = useLocation();
   const user = useStore((s) => s.user);
-  const cartItems = useStore((s) => s.cartItems);
   const wishlistIds = useStore((s) => s.wishlistIds);
-  const setCartOpen = useStore((s) => s.setCartOpen);
-
-  const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   const isHome = pathname === '/';
-  const isShop = pathname.startsWith('/shop') || pathname.startsWith('/category');
-  const isOrders = pathname.startsWith('/dashboard') || pathname.startsWith('/track-order');
+  const isCategories = pathname.startsWith('/shop') || pathname.startsWith('/category');
+  const isOrders = pathname.startsWith('/track-order');
   const isWishlist = pathname.startsWith('/wishlist');
+  const isAccount = pathname.startsWith('/dashboard') || pathname.startsWith('/login') || pathname.startsWith('/signup');
 
   return (
     <nav
@@ -34,21 +31,21 @@ export default function MobileBottomNav() {
       <Link
         to="/shop"
         className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${
-          isShop ? 'text-emerald-700 font-bold' : 'text-slate-600'
+          isCategories ? 'text-emerald-700 font-bold' : 'text-slate-600'
         }`}
       >
-        <LayoutGrid className={`w-4 h-4 ${isShop ? 'text-emerald-600' : ''}`} />
+        <LayoutGrid className={`w-4 h-4 ${isCategories ? 'text-emerald-600' : ''}`} />
         <span>Categories</span>
       </Link>
 
       <Link
-        to={user ? '/dashboard' : '/track-order'}
+        to="/track-order"
         className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${
           isOrders ? 'text-emerald-700 font-bold' : 'text-slate-600'
         }`}
       >
         <Package className={`w-4 h-4 ${isOrders ? 'text-emerald-600' : ''}`} />
-        <span>Orders</span>
+        <span>My Orders</span>
       </Link>
 
       <Link
@@ -68,19 +65,15 @@ export default function MobileBottomNav() {
         <span>Wishlist</span>
       </Link>
 
-      <button
-        type="button"
-        onClick={() => setCartOpen(true)}
-        className="relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold text-emerald-700"
+      <Link
+        to={user ? '/dashboard' : '/login'}
+        className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition ${
+          isAccount ? 'text-emerald-700 font-bold' : 'text-slate-600'
+        }`}
       >
-        <div className="relative">
-          <ShoppingCart className="w-4 h-4" />
-          <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-orange-500 text-white text-[9px] font-bold flex items-center justify-center">
-            {itemCount}
-          </span>
-        </div>
-        <span>Cart</span>
-      </button>
+        <User className={`w-4 h-4 ${isAccount ? 'text-emerald-600' : ''}`} />
+        <span>Account</span>
+      </Link>
     </nav>
   );
 }

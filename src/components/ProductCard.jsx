@@ -66,13 +66,13 @@ export default function ProductCard({ product, compact = false }) {
       </div>
 
       {/* Body */}
-      <div className="p-3 flex flex-col flex-1 justify-between gap-2.5">
+      <div className="p-2.5 sm:p-3 flex flex-col flex-1 justify-between gap-2">
         <div className="space-y-1">
-          <div className="flex items-center justify-between gap-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-400 truncate">
               {product.brand}
             </span>
-            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-bold shrink-0">
+            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-700 text-white text-[9.5px] sm:text-[10px] font-bold shrink-0">
               {Number(product.rating || 4.8).toFixed(1)}
               <Star className="w-2.5 h-2.5 fill-white text-white" />
             </span>
@@ -80,30 +80,41 @@ export default function ProductCard({ product, compact = false }) {
 
           <Link
             to={`/product/${product.id}`}
-            className="font-semibold text-[13px] leading-snug text-slate-900 hover:text-emerald-700 transition line-clamp-2 block"
+            className="font-semibold text-xs sm:text-[13px] leading-snug text-slate-900 hover:text-emerald-700 transition line-clamp-2 block min-h-[2.25rem]"
           >
             {product.name}
           </Link>
 
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
-            <span>{product.weight || product.unit || 'Standard Pack'}</span>
+          <div className="flex flex-wrap items-center gap-1 text-[10px] sm:text-[11px] text-slate-500">
+            <span className="truncate">{product.weight || product.unit || 'Standard Pack'}</span>
             {unitPriceLabel && (
-              <span className="text-emerald-700 font-medium">• {unitPriceLabel}</span>
+              <span className="hidden sm:inline text-emerald-700 font-medium">• {unitPriceLabel}</span>
             )}
           </div>
+          <span
+            className={`text-[10px] font-semibold block ${
+              outOfStock
+                ? 'text-rose-600'
+                : stock <= 10
+                ? 'text-orange-600'
+                : 'text-emerald-700'
+            }`}
+          >
+            {outOfStock ? 'Out of Stock' : stock <= 10 ? `Only ${stock} left` : 'In Stock'}
+          </span>
         </div>
 
-        <div className="space-y-2 pt-1.5 border-t border-slate-100">
-          <div className="flex flex-wrap items-baseline gap-1.5">
-            <span className="text-base font-extrabold text-slate-900">
+        <div className="space-y-1.5 pt-1.5 border-t border-slate-100">
+          <div className="flex flex-wrap items-baseline gap-1">
+            <span className="text-sm sm:text-base font-extrabold text-slate-900">
               {formatCurrency(sellingPrice)}
             </span>
             {discountPct > 0 && (
               <>
-                <span className="text-xs text-slate-400 line-through">
+                <span className="text-[10px] sm:text-xs text-slate-400 line-through">
                   {formatCurrency(mrp)}
                 </span>
-                <span className="text-xs font-bold text-emerald-700">
+                <span className="text-[10px] sm:text-xs font-bold text-emerald-700">
                   {discountPct}% off
                 </span>
               </>
@@ -111,24 +122,12 @@ export default function ProductCard({ product, compact = false }) {
           </div>
 
           <div className="space-y-1.5">
-            <span
-              className={`text-[10px] font-semibold block ${
-                outOfStock
-                  ? 'text-rose-600'
-                  : stock <= 10
-                  ? 'text-orange-600'
-                  : 'text-emerald-700'
-              }`}
-            >
-              {outOfStock ? 'Out of Stock' : stock <= 10 ? `Only ${stock} left` : 'Store Pickup Ready'}
-            </span>
-
             <div className="grid grid-cols-2 gap-1.5">
               <button
                 type="button"
                 disabled={outOfStock}
                 onClick={() => addToCart(product, 1)}
-                className="inline-flex items-center justify-center gap-1 px-1.5 sm:px-2 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition disabled:opacity-40 whitespace-nowrap"
+                className="min-h-[34px] inline-flex items-center justify-center gap-1 px-1.5 sm:px-2 py-1.5 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition disabled:opacity-40 whitespace-nowrap"
               >
                 <ShoppingCart className="w-3 h-3 shrink-0" />
                 <span>Add</span>
@@ -137,7 +136,7 @@ export default function ProductCard({ product, compact = false }) {
                 type="button"
                 disabled={outOfStock}
                 onClick={handleBuyNow}
-                className="inline-flex items-center justify-center gap-1 px-1.5 sm:px-2 py-1.5 rounded bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold transition disabled:opacity-40 whitespace-nowrap"
+                className="min-h-[34px] inline-flex items-center justify-center gap-1 px-1.5 sm:px-2 py-1.5 rounded bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold transition disabled:opacity-40 whitespace-nowrap"
               >
                 <Zap className="w-3 h-3 shrink-0" />
                 <span>Buy</span>

@@ -121,7 +121,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
-      <div className="min-h-screen flex flex-col pb-14 md:pb-0">
+      <div className="min-h-screen flex flex-col pb-16 md:pb-0 overflow-x-clip">
         <Navbar />
         <main className="flex-1">
           <Suspense fallback={<PageLoader />}>

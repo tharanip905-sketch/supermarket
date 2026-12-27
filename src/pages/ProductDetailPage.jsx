@@ -474,26 +474,6 @@ export default function ProductDetailPage() {
           </section>
         )}
       </div>
-
-      {/* Sticky Mobile Action Bar (above MobileBottomNav) */}
-      <div className="no-print md:hidden fixed bottom-14 left-0 right-0 z-30 bg-white border-t border-slate-200 px-3 py-2 grid grid-cols-2 gap-2 shadow-[0_-4px_12px_rgba(15,23,42,0.08)]">
-        <button
-          type="button"
-          disabled={outOfStock}
-          onClick={() => addToCart(product, qty)}
-          className="btn-accent py-2.5 text-xs uppercase tracking-wide font-extrabold"
-        >
-          <ShoppingCart className="w-4 h-4" /> Add to Cart
-        </button>
-        <button
-          type="button"
-          disabled={outOfStock}
-          onClick={handleBuyNow}
-          className="btn-primary py-2.5 text-xs uppercase tracking-wide font-extrabold"
-        >
-          <Zap className="w-4 h-4" /> Buy Now
-        </button>
-      </div>
     </div>
   );
 }

@@ -209,7 +209,7 @@ export default function CheckoutForm() {
   }
 
   return (
-    <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-7 pb-16 lg:pb-0">
+    <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-7">
       <div className="lg:col-span-7 space-y-4 sm:space-y-6">
         {!isFirebaseConfigured && (
           <div className="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900 flex items-start gap-3">
@@ -372,7 +372,7 @@ export default function CheckoutForm() {
             Pickup Bill Summary ({summary.itemCount} items)
           </h2>
 
-          <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
+          <div className="space-y-2.5 lg:max-h-64 lg:overflow-y-auto pr-1">
             {cartItems.map((item) => (
               <div
                 key={item.productId}
@@ -479,28 +479,6 @@ export default function CheckoutForm() {
 
           </button>
         </div>
-      </div>
-
-      {/* Mobile Sticky Checkout Footer */}
-      <div className="no-print lg:hidden fixed bottom-14 left-0 right-0 z-30 bg-white border-t border-slate-200 px-3 py-2 flex items-center justify-between gap-3 shadow-[0_-4px_12px_rgba(15,23,42,0.08)]">
-        <div>
-          <p className="text-[10px] font-semibold text-slate-500 uppercase">Payable</p>
-          <p className="font-display font-extrabold text-base text-emerald-900">
-            {formatCurrency(summary.total)}
-          </p>
-        </div>
-        <button
-          type="submit"
-          disabled={submitting || !cartItems.length}
-          className="btn-primary flex-1 py-2.5 text-xs font-extrabold"
-        >
-          <ShieldCheck className="w-4 h-4" />
-          {submitting
-            ? 'Placing...'
-            : paymentMethod === 'pay_online'
-            ? 'Pay Online Now'
-            : 'Confirm Store Pickup'}
-        </button>
       </div>
     </form>
   );

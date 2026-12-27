@@ -44,9 +44,9 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-sm">
-      {/* Slim Store Pickup Notice */}
-      <div className="bg-emerald-800 text-emerald-50 text-[11px]">
+    <header className="sticky top-0 z-50 bg-white shadow-sm border-b border-slate-100">
+      {/* Slim Store Pickup Notice (desktop/tablet) */}
+      <div className="hidden sm:block bg-emerald-800 text-emerald-50 text-[11px]">
         <div className="max-w-[1440px] mx-auto px-3 sm:px-4 py-1 flex items-center justify-between gap-4">
           <p className="flex items-center gap-1.5 truncate">
             <Store className="w-3.5 h-3.5 text-amber-300 shrink-0" />
@@ -56,7 +56,7 @@ export default function Navbar() {
               <strong className="text-amber-300">AVRION10</strong> for 10% OFF
             </span>
           </p>
-          <div className="hidden sm:flex items-center gap-3 shrink-0 text-emerald-100">
+          <div className="flex items-center gap-3 shrink-0 text-emerald-100">
             <span>Open {STORE_INFO.hours}</span>
             <span className="text-emerald-600">|</span>
             <Link to="/track-order" className="hover:text-amber-300 transition font-medium">
@@ -66,36 +66,28 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Main Flipkart-Inspired Marketplace Header */}
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-3 lg:gap-6">
+      {/* Main Responsive Marketplace Header */}
+      <div className="max-w-[1440px] mx-auto px-2.5 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2 lg:gap-6">
         <AvrionLogo />
 
-        {/* Large Marketplace Search Bar */}
+        {/* Desktop Search Bar */}
         <SearchBar className="hidden md:block flex-1 max-w-2xl" />
 
-        {/* Marketplace Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          {user ? (
-            <Link
-              to="/dashboard"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-md hover:bg-emerald-50 text-xs font-semibold text-slate-800 transition relative"
-            >
-              <User className="w-4 h-4 text-emerald-700" />
-              <span className="max-w-[95px] truncate">
-                {userProfile?.displayName || user.displayName || 'Account'}
-              </span>
-              {unreadNotifications > 0 && (
-                <span className="w-2 h-2 rounded-full bg-orange-500" />
-              )}
-            </Link>
-          ) : (
-            <Link
-              to="/login"
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
-            >
-              <User className="w-3.5 h-3.5" /> Login
-            </Link>
-          )}
+        {/* Actions (Profile + Cart visible cleanly on mobile 320px+) */}
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <Link
+            to={user ? '/dashboard' : '/login'}
+            aria-label={user ? 'My Account' : 'Login'}
+            className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-md hover:bg-emerald-50 text-xs font-semibold text-slate-800 transition relative"
+          >
+            <User className="w-4 h-4 text-emerald-700" />
+            <span className="hidden sm:inline max-w-[95px] truncate">
+              {user ? userProfile?.displayName || user.displayName || 'Account' : 'Login'}
+            </span>
+            {user && unreadNotifications > 0 && (
+              <span className="w-2 h-2 rounded-full bg-orange-500" />
+            )}
+          </Link>
 
           <Link
             to={user ? '/dashboard' : '/track-order'}
@@ -123,11 +115,11 @@ export default function Navbar() {
             type="button"
             onClick={() => setCartOpen(true)}
             aria-label="Open Shopping Cart"
-            className="relative inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-2 rounded-md hover:bg-emerald-50 text-slate-800 font-semibold text-xs transition"
+            className="relative inline-flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-md hover:bg-emerald-50 text-slate-800 font-semibold text-xs transition"
           >
             <ShoppingCart className="w-4 h-4 text-emerald-700" />
             <span className="hidden sm:inline">Cart</span>
-            <span className="min-w-[20px] h-[20px] px-1 rounded-full bg-orange-500 text-white text-[11px] font-bold flex items-center justify-center">
+            <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center">
               {itemCount}
             </span>
           </button>
@@ -157,20 +149,22 @@ export default function Navbar() {
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle Menu"
-            className="md:hidden p-2 rounded-md bg-[#FAF8F2] border border-slate-200 text-slate-700"
+            className="md:hidden p-1.5 rounded-md bg-[#FAF8F2] border border-slate-200 text-slate-700"
           >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Search */}
-      <div className="md:hidden px-3 pb-2.5">
+      {/* Mobile Search Row */}
+      <div className="md:hidden px-2.5 pb-2">
         <SearchBar />
       </div>
 
-      {/* Flipkart-Style Picture Category Navigation Strip with Dropdowns */}
-      <CategoryNavStrip />
+      {/* Desktop Category Navigation Strip (hidden on mobile so sticky header never covers page content) */}
+      <div className="hidden md:block">
+        <CategoryNavStrip />
+      </div>
 
       {/* Mobile Menu Drawer */}
       {mobileOpen && (

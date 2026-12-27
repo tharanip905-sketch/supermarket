@@ -138,7 +138,7 @@ export default function OrderTracking({ order }) {
           <p className="text-xs font-bold uppercase tracking-wider text-emerald-800">
             Items ({order.items?.length || 0})
           </p>
-          <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+          <div className="space-y-2 md:max-h-60 md:overflow-y-auto pr-1">
             {(order.items || []).map((item, idx) => (
               <div
                 key={`${item.productId}-${idx}`}
